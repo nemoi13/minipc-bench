@@ -76,7 +76,7 @@
     return n;
   }
 
-  if (page === 'catalog') {
+  if (page === 'advanced') {
     var st = { f: {}, flag: { unk: true }, s: {}, q: '' };
     var W = {}; $$('[data-w]').forEach(function (r) { W[r.getAttribute('data-w')] = +r.value; });
     var sliders = $$('[data-s]');
@@ -123,7 +123,7 @@
         catKeys.forEach(function (k) {
           var a = list.filter(function (d) { return d.s[k] != null; }).sort(function (x, y) { return y.s[k] - x.s[k]; }); if (!a.length) return;
           var run = a.slice(1, 3).map(function (d, i) { return (i + 2) + '. ' + d.name; }).join(' · ');
-          h += '<a class="rk" href="' + a[0].url + '"><span class="h">' + T.icons[({ overall: 'overall', ai: 'ai', gfx: 'gfx', quiet: 'quiet', eff: 'eff', value: 'value', avail: 'avail' })[k]] + T.cats[k] + '</span><span class="n">' + a[0].name + '</span><span class="v">' + infoOf(k, a[0]) + '</span>' + (run ? '<span class="ru">' + run + '</span>' : '') + '</a>';
+          h += '<a class="rk" href="' + a[0].url + '"><span class="h">' + (T.icons[k] || '') + T.cats[k] + '</span><span class="n">' + a[0].name + '</span><span class="v">' + infoOf(k, a[0]) + '</span>' + (run ? '<span class="ru">' + run + '</span>' : '') + '</a>';
         });
         winnersBox.innerHTML = h ? '<div class="ranks">' + h + '</div>' : '';
       }

@@ -160,3 +160,27 @@ a.chip{text-decoration:none;display:inline-block}
 .rk { border-left: 1px solid var(--line); }
 .tile .ic, .rk .h .ic, .rk .v { color: var(--acc); }
 .foot { border-top: 1px solid var(--line); }
+
+.index-page{padding-block:clamp(26px,4vw,54px)}
+.index-page h1{letter-spacing:-.045em;font-size:clamp(34px,5vw,62px)}
+.index-page>.lead{margin:12px 0 26px}
+.index-tools{display:grid;grid-template-columns:2fr 1fr 1fr .8fr 1.7fr;gap:12px;align-items:end}
+.index-tools label{font-size:14px;font-weight:600}
+.index-tools :is(input,select){display:block;width:100%;min-width:0;margin-top:5px;height:43px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--surf);color:var(--ink)}
+.index-options,.pick-bar{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.index-options{margin:16px 0;color:var(--mut);font-size:14px}
+.index-options a{margin-left:auto;color:var(--acc)}
+.data-scroll{overflow:auto;margin-top:16px;border:1px solid var(--line);border-radius:14px}
+.model-grid{width:100%;border-collapse:collapse;min-width:700px;font-variant-numeric:tabular-nums}
+.model-grid th,.model-grid td{padding:14px;text-align:left;border-bottom:1px solid var(--line)}
+.model-grid thead,.comparison-grid tbody th{background:var(--soft)}
+.model-grid th{font-size:14px}
+.model-grid td small{display:block;color:var(--mut);font-size:13px}
+.model-grid td a,.model-grid th a{color:var(--acc);font-weight:600}
+.model-grid input{width:19px;height:19px;accent-color:var(--acc)}
+.comparison-grid td{min-width:170px}
+.comparison-grid th:first-child{position:sticky;left:0;background:var(--soft);min-width:150px}
+.pick-bar{position:sticky;bottom:8px;margin-top:18px;padding:12px 16px;background:var(--surf);border:1px solid var(--line);border-radius:12px;box-shadow:var(--sh)}
+.pick-bar span{margin-right:auto}.pick-bar a[aria-disabled=true]{opacity:.55;cursor:default}
+.foot b,.pagehead .lead{color:var(--ink)}.fl a:hover{color:var(--acc)}
+@media(max-width:850px){.index-tools{grid-template-columns:repeat(2,minmax(0,1fr))}.index-tools label:first-child{grid-column:1/-1}.model-grid th,.model-grid td{padding:10px}.pick-bar{gap:8px}}
