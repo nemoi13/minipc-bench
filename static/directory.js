@@ -1,0 +1,93 @@
+(() => {
+  const payload=document.querySelector('#directory-data');
+  if (!payload) return;
+  const {list,metrics,mode}=JSON.parse(payload.textContent);
+  const $=id=>document.getElementById(id);
+  const t=(ru,en)=>document.documentElement.lang==='ru'?ru:en;
+  const params=new URLSearchParams(location.search);
+  const byId=new Map(list.map(d=>[d.slug,d]));
+  let saved=[];
+  try { saved=JSON.parse(localStorage.getItem('mpb-cmp')||'[]'); } catch {}
+  const requested=params.has('ids')?params.get('ids').split(','):Array.isArray(saved)?saved:[];
+  if(params.get('cmp')) requested.push(params.get('cmp'));
+  const selected=new Set(requested.filter(id=>byId.has(id)));
+  function remember(){
+    try{localStorage.setItem('mpb-cmp',JSON.stringify([...selected]));}catch{}
+  }
+  function node(tag,value){
+    const el=document.createElement(tag);
+    if(value!=null) el.textContent=value;
+    return el;
+  }
+  function link(label,target){
+    const el=node('a',label); el.href=target; return el;
+  }
+  const fmt=v=>v==null||v===''?'—':typeof v==='boolean'?(v?t('Да','Yes'):t('Нет','No')):typeof v==='number'?v.toLocaleString(document.documentElement.lang):v;
+  function measurement(d,key) {
+    const cell=node('td');
+    const val=d.bench[key];
+    if(val==null){cell.textContent='—';return cell;}
+    const url=d.sources?.[key];
+    cell.append(url?link(fmt(val),url):node('b',fmt(val)));
+    const note=d.contexts?.[key];
+    if(note)cell.append(node('small',note));
+    if(d.kinds?.[key]==='ext')cell.append(node('small',t('Внешний тест','External test')));
+    return cell;
+  }
+  if(mode==='compare'){
+    const ids=[...selected], target=$('side-by-side');
+    if(ids.length<2){target.append(node('p',t('Выберите хотя бы две модели в каталоге.','Select at least two models in the catalog.')));return;}
+    const table=node('table'); table.className='model-grid comparison-grid';
+    const head=table.createTHead().insertRow();head.append(node('th',t('Параметр','Specification')));
+    ids.forEach(id=>{const d=byId.get(id),cell=node('th');cell.append(link(d.name+(d.demo?' · DEMO':''),d.url));head.append(cell);});
+    const body=table.createTBody();
+    const fields=[['cpu','CPU'],['gpu','GPU'],['ram','RAM, GB'],['ramType',t('Тип ОЗУ','Memory type')],['ramMax',t('Предел ОЗУ, ГБ','Maximum RAM, GB')],['soldered',t('Распаянная память','Soldered memory')],['storage',t('Накопитель','Storage')],['ssd',t('Слоты SSD','SSD slots')],['bays',t('Дисковые отсеки','Drive bays')],['lan',t('Сеть','Network')],['lanG','GbE'],['usb4','USB4'],['oculink','OCuLink'],['tdp','TDP, W'],['temp','CPU, °C']];
+    fields.forEach(([key,label])=>{const row=body.insertRow();row.append(node('th',label));ids.forEach(id=>row.append(node('td',fmt(byId.get(id)[key]))));});
+    metrics.forEach(m=>{const row=body.insertRow();row.append(node('th',m.name+' · '+m.unit));ids.forEach(id=>row.append(measurement(byId.get(id),m.key)));});
+    if(ids.some(id=>byId.get(id).cpuRef!=null)){
+      const row=body.insertRow();
+      row.append(node('th',t('Справочно · средний CPU Mark процессора','Reference · average CPU Mark for processor')));
+      ids.forEach(id=>{const d=byId.get(id),cell=node('td');cell.append(d.cpuRefUrl?link(fmt(d.cpuRef),d.cpuRefUrl):node('span',fmt(d.cpuRef)));row.append(cell);});
+    }
+    target.append(table);return;
+  }
+  const nas=mode==='nas';
+  if(nas){$('form-factor').value='nas';$('form-factor').disabled=true;}
+  if(params.has('cmp'))remember();
+  const compareBase=$('open-compare').getAttribute('href');
+  function controls(){
+    $('selected-label').textContent=t('Выбрано моделей: ','Selected models: ')+selected.size;
+    const action=$('open-compare');
+    if(selected.size>=2)action.href=compareBase+'?ids='+encodeURIComponent([...selected].join(','));
+    else action.removeAttribute('href');
+    action.setAttribute('aria-disabled',String(selected.size<2));
+    $('reset-choice').disabled=!selected.size;
+  }
+  function draw(){
+    const key=$('metric').value, m=metrics.find(entry=>entry.key===key);
+    const term=$('model-query').value.trim().toLowerCase(),ram=Number($('min-ram').value)||0;
+    const devices=list.filter(d=>
+      (!d.demo||$('show-demo').checked)&&(!$('form-factor').value||d.type===$('form-factor').value)&&
+      (!$('maker').value||d.brand===$('maker').value)&&(!ram||d.ram>=ram)&&
+      [d.name,d.brand,d.cpu,d.gpu].join(' ').toLowerCase().includes(term));
+    devices.sort((a,b)=>(b.bench[key]??-1)-(a.bench[key]??-1)||a.name.localeCompare(b.name));
+    const hdr=node('tr');
+    [t('Выбор','Select'),t('Модель','Model'),'CPU',nas?t('Отсеки','Bays'):'GPU',nas?t('Сеть','Network'):'RAM',m.name+' · '+m.unit].forEach(s=>hdr.append(node('th',s)));
+    $('model-head').replaceChildren(hdr);
+    const rows=devices.map(d=>{
+      const row=node('tr'),cell=node('td'),box=node('input');
+      box.type='checkbox';box.checked=selected.has(d.slug);box.setAttribute('aria-label',d.name);
+      box.onchange=()=>{if(box.checked)selected.add(d.slug);else selected.delete(d.slug);remember();controls();};
+      cell.append(box);row.append(cell);
+      const model=node('td');model.append(link(d.name,d.url),node('small',d.demo?'DEMO':d.type==='nas'?'NAS':t('Мини-ПК','Mini PC')));
+      row.append(model,node('td',fmt(d.cpu)),node('td',fmt(nas?d.bays:d.gpu)),node('td',nas?fmt(d.lan||d.lanG):d.ram==null?'—':fmt(d.ram)+' GB'),measurement(d,key));
+      return row;
+    });
+    $('matches').textContent=t('Моделей: ','Models: ')+rows.length;
+    if(!rows.length){const tr=node('tr'),td=node('td',t('Подходящих моделей пока нет.','No matching models yet.'));td.colSpan=6;tr.append(td);rows.push(tr);}
+    $('model-list').replaceChildren(...rows);controls();
+  }
+  ['model-query','form-factor','maker','min-ram','metric','show-demo'].forEach(id=>$(id).addEventListener('input',draw));
+  $('reset-choice').onclick=()=>{selected.clear();remember();draw();};
+  draw();
+})();

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // MiniPC Bench: собирает статический сайт (RU/EN) из data/devices.json. Без внешних зависимостей, нужен только Node 18+.
 // Запуск: node build.mjs   (результат в папке dist/)
+import { directory } from './catalog.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -43,6 +44,8 @@ let DEV = readJson('data/devices.json', []).map((r) => {
     maxModel: r.maxModel || '', bays: num(r.bays), lan: r.lan || '', lanG: num(r.lanG), lanPorts: num(r.lanPorts), oculink: tri(r.oculink), usb4: tri(r.usb4),
     uses: Array.isArray(r.uses) ? r.uses : [], avail: { instock: 2, limited: 1, out: 0 }[r.avail] ?? null, tested: r.tested || '',
     buyUrl: safeUrl(r.buyUrl), sumRu: r.sumRu || '', sumEn: r.sumEn || '', status: (r.status || 'published').toLowerCase(), demo: r.demo === true,
+    cpuRef: num(r.cpuRef), cpuRefUrl: safeUrl(r.cpuRefUrl), specUrl: safeUrl(r.specUrl), contexts: r.benchConfig || {},
+    sources: Object.fromEntries(Object.entries(r.benchUrl || {}).filter(([,url]) => safeUrl(url))),
     bench: {}, src: r.benchSrc || {}, reviews: (r.reviews || []).filter((x) => safeUrl(x.url)),
   };
   METRICS.forEach((m) => { const v = num(b[m.k]); if (v !== null) { d.bench[m.k] = v; d[m.k] = v; } });
@@ -52,7 +55,7 @@ let DEV = readJson('data/devices.json', []).map((r) => {
 
 /* ---------- рейтинги: считаем только по тем данным, что есть ---------- */
 const range = {};
-const setRange = (k) => { const v = DEV.map((d) => d[k]).filter(isNum); range[k] = v.length ? [Math.min(...v), Math.max(...v)] : null; };
+const setRange = (k) => { const v = DEV.filter(d=>!d.demo).map((d) => d[k]).filter(isNum); range[k] = v.length ? [Math.min(...v), Math.max(...v)] : null; };
 METRICS.forEach((m) => setRange(m.k)); ['price', 'tdp', 'temp', 'ram', 'vram'].forEach(setRange);
 const nrm = (k, v, inv) => { if (!isNum(v) || !range[k]) return null; const r = range[k], x = r[1] === r[0] ? 0.5 : (v - r[0]) / (r[1] - r[0]); return inv ? 1 - x : x; };
 const wavg = (pairs) => { let t = 0, s = 0; pairs.forEach(([w, v]) => { if (v !== null && v !== undefined) { t += w; s += w * v; } }); return t ? s / t : null; };
@@ -238,7 +241,7 @@ const emptyBox = (m) => `<div class="empty">${m}</div>`;
 const jsonData = (id, obj) => `<script type="application/json" id="${id}">${JSON.stringify(obj).replace(/</g, '\\u003c')}</script>`;
 
 /* ---------- адреса ---------- */
-const PAGES = ['home', 'catalog', 'ai', 'nas', 'brands', 'method', 'about', 'contact'];
+const PAGES = ['home', 'catalog', 'ai', 'nas', 'brands', 'method', 'about', 'contact', 'compare', 'advanced'];
 const dirOf = (lang, key, slug) => (key === 'home' ? lang : key === 'device' ? `${lang}/devices/${slug}` : key === 'brand' ? `${lang}/brands/${slug}` : key === 'use' ? `${lang}/for/${slug}` : `${lang}/${key}`);
 const relDir = (from, to) => { const r = path.posix.relative(from || '.', to || '.') || '.'; return (r.endsWith('/') ? r : r + '/'); };
 function ctxFor(lang, dir) {
@@ -263,7 +266,7 @@ function i18n(c) {
 /* ---------- каркас страницы ---------- */
 function layout(c, o) {
   const { lang, dir, tx } = c, L = lang === 'ru' ? 0 : 1;
-  const nav = [['home', tx('Главная', 'Home')], ['catalog', tx('Каталог', 'Catalog')], ['ai', tx('ИИ-мини-ПК', 'AI mini PCs')], ['nas', 'NAS'], ['brands', tx('Производители', 'Brands')], ['method', tx('Методика', 'Method')], ['about', tx('О проекте', 'About')], ['contact', tx('Контакты', 'Contact')]];
+  const nav = [['home', tx('Каталог','Catalog')], ['compare', tx('Сравнение','Compare')], ['ai',tx('Локальный ИИ','Local AI')], ['nas','NAS'], ['brands',tx('Производители','Brands')], ['method',tx('Методика','Method')]];
   const alt = lang === 'ru' ? 'en' : 'ru', altHref = c.hrefLang(alt, o.key, o.slug);
   const canon = SITE_URL ? `<link rel="canonical" href="${c.abs(o.key, o.slug)}"><link rel="alternate" hreflang="ru" href="${c.abs(o.key, o.slug, 'ru')}"><link rel="alternate" hreflang="en" href="${c.abs(o.key, o.slug, 'en')}"><link rel="alternate" hreflang="x-default" href="${c.abs(o.key, o.slug, 'en')}"><meta property="og:url" content="${c.abs(o.key, o.slug)}">` : '';
   const ogImg = o.image && SITE_URL ? `<meta property="og:image" content="${SITE_URL}/images/${o.image}">` : '';
@@ -281,37 +284,11 @@ function layout(c, o) {
 <nav class="nav" aria-label="${tx('Разделы', 'Sections')}">${nav.map(([k, t]) => `<a href="${c.href(k)}"${o.key === k || (k === 'catalog' && o.key === 'device') ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav>
 <div class="seg" role="group" aria-label="Language"><a href="${lang === 'ru' ? '#' : altHref}" data-setlang="ru"${lang === 'ru' ? ' aria-current="true"' : ''} hreflang="ru">RU</a><a href="${lang === 'en' ? '#' : altHref}" data-setlang="en"${lang === 'en' ? ' aria-current="true"' : ''} hreflang="en">EN</a></div></div></header>
 <main>${o.body}</main>
-<footer class="foot"><div class="wrap footin"><div><b>${esc(NAME)}</b><p>${tx('Независимая база тестов мини-ПК, ИИ-серверов и NAS. Все замеры сделаны по единой методике.', 'Independent database of mini PC, AI server and NAS tests. All measurements follow one method.')}</p></div><div class="fl"><a href="${c.href('catalog')}">${tx('Каталог', 'Catalog')}</a><a href="${c.href('method')}">${tx('Методика', 'Method')}</a><a href="${c.href('contact')}">${tx('Связаться', 'Contact')}</a></div><p class="fine">${tx('Ссылки «Купить» могут быть партнёрскими: цена для вас не меняется, на баллы это не влияет.', 'Buy links may be affiliate links: the price is the same for you and scores are not affected.')}</p></div></footer>
+<footer class="foot"><div class="wrap footin"><div><b>${esc(NAME)}</b><p>${tx('Характеристики производителей, результаты обзоров и собственных тестов мини-ПК и NAS.', 'Manufacturer specifications, review benchmarks and original measurements for mini PCs and NAS.')}</p></div><div class="fl"><a href="${relDir(c.dir,'editor')}">${tx('Редактор моделей','Model editor')}</a><a href="${c.href('about')}">${tx('О проекте','About')}</a><a href="${c.href('catalog')}">${tx('Каталог', 'Catalog')}</a><a href="${c.href('method')}">${tx('Методика', 'Method')}</a><a href="${c.href('contact')}">${tx('Связаться', 'Contact')}</a></div><p class="fine">${tx('Ссылки «Купить» могут быть партнёрскими: цена для вас не меняется, на баллы это не влияет.', 'Buy links may be affiliate links: the price is the same for you and scores are not affected.')}</p></div></footer>
 ${o.data || ''}<script src="${c.asset('app.js')}" defer></script></body></html>`;
 }
 
 /* ---------- страницы ---------- */
-function pageHome(c) {
-  const { tx, lang } = c;
-  const n = DEV.length, tests = DEV.reduce((a, d) => a + METRICS.filter((m) => isNum(d[m.k])).length + ['tdp', 'temp'].filter((k) => isNum(d[k])).length, 0);
-  const cnt = (u) => DEV.filter((d) => d.fit[u].st !== 'no').length;
-  const tiles = crit.uses.map((u) => {
-    const href = u.page ? c.href(u.page) : c.href('use', u.key);
-    return `<a class="tile" href="${href}">${ic(u.icon)}<b>${tx(u.ru, u.en)}</b><span>${tx(u.descRu, u.descEn)}</span><em>${cnt(u.key)}</em></a>`;
-  }).join('') + [['ramup', 'ram', tx('Память можно расширить', 'Upgradable memory'), tx('Без распаянной RAM', 'No soldered RAM'), DEV.filter((d) => d.ramSoldered === false).length],
-    ['oculink', 'plug', tx('Есть OCuLink', 'Has OCuLink'), tx('Для внешней видеокарты', 'For an external GPU'), DEV.filter((d) => d.oculink).length],
-    ['usb4', 'usb', 'USB4 / Thunderbolt', tx('Быстрые диски и eGPU', 'Fast drives and eGPU'), DEV.filter((d) => d.usb4).length]]
-    .map(([f, i, t, s, k]) => `<a class="tile alt" href="${c.href('catalog')}?flag=${f}">${ic(i)}<b>${t}</b><span>${s}</span><em>${k}</em></a>`).join('');
-  const steps = [['ruler', tx('Одинаковые условия', 'Identical conditions'), tx('Один и тот же набор программ: PassMark, 3DMark, Cinebench, CrystalDiskMark, AIDA64, LLM. Результаты разных устройств можно ставить рядом.', 'The same set of programs: PassMark, 3DMark, Cinebench, CrystalDiskMark, AIDA64, LLM. Results from different devices can sit side by side.')],
-    ['meter', tx('Показываем всё, что есть', 'We show what exists'), tx('Нет замера? Мы не прячем устройство и не выдумываем цифру: пустое поле просто пропускается в рейтинге и дотестируется позже.', 'No measurement? We neither hide the device nor invent a number: an empty field is skipped in rankings and tested later.')],
-    ['scale', tx('Считаем по формуле', 'Scored by formula'), tx('Баллы от 0 до 100 относительно всей базы, плюс «Мой рейтинг» под ваши приоритеты. Партнёрские ссылки на баллы не влияют.', 'Scores from 0 to 100 relative to the whole database, plus My ranking for your priorities. Affiliate links do not affect scores.')]];
-  const body = `<section class="hero"><div class="wrap hero-in"><div class="hero-copy"><p class="eyebrow">${tx('Независимая лаборатория мини-ПК', 'Independent mini PC lab')}</p><h1>${tx('Мини-ПК, которые мы действительно протестировали', 'Mini PCs we actually tested')}</h1><p class="lead">${tx('Одна методика, одни и те же тесты, температура под нагрузкой, TDP и возможности апгрейда. Выберите задачу, и база покажет, какой мини-ПК подходит именно вам.', 'One method, the same tests, temperature under load, TDP and upgrade options. Pick your task and the database shows which mini PC fits you.')}</p><div class="cta"><a class="btn buy lg" href="${c.href('catalog')}">${tx('Открыть каталог', 'Open the catalog')}</a><a class="btn ghost lg" href="${c.href('ai')}">${tx('Мини-ПК для ИИ', 'Mini PCs for AI')}</a></div></div><div class="hero-art">${heroArt(c)}</div></div>
-<div class="wrap stats"><div><b>${n}</b><span>${tx('устройств в базе', 'devices in the database')}</span></div><div><b>${tests}</b><span>${tx('замеров', 'measurements')}</span></div><div><b>${METRICS.length}</b><span>${tx('метрик в методике', 'metrics per device')}</span></div><div><b>RU · EN</b><span>${tx('две языковые версии', 'two language versions')}</span></div></div></section>
-${notice(c)}
-<section class="wrap sec">${head2(tx('Что вы собираетесь делать?', 'What will you use it for?'), tx('Выберите задачу или важную особенность, и каталог покажет подходящие устройства.', 'Pick a task or a key feature and the catalog shows matching devices.'))}<div class="tiles">${tiles}</div></section>
-<section class="wrap sec">${head2(tx('Кто лучший в чём', 'Who wins at what'), tx('Баллы от 0 до 100 считаются относительно всей базы.', 'Scores run 0 to 100 relative to the whole database.'))}${n ? winners(DEV, STD_DEFS, c) : emptyBox(tx('В каталоге пока нет устройств.', 'The catalog has no devices yet.'))}</section>
-<section class="wrap sec">${head2(tx('Как мы тестируем', 'How we test'))}<div class="steps">${steps.map(([i, t, p], k) => `<div class="step"><span class="sn">${k + 1}</span>${ic(i)}<h3>${t}</h3><p>${p}</p></div>`).join('')}</div><p class="more"><a href="${c.href('method')}">${tx('Вся методика', 'Full method')} ${ic('arrow', 'inl')}</a></p></section>
-${n ? `<section class="wrap sec">${head2(tx('Свежие тесты', 'Latest tests'))}<div class="cards">${byTested.slice(0, 3).map((d) => card(d, c)).join('')}</div></section>` : ''}
-<section class="wrap sec two"><div class="panel"><h3>${tx('О проекте', 'About the project')}</h3><p>${tx('Мы собираем результаты тестов мини-ПК по единой методике в одном месте. Не нужно читать десятки обзоров, чтобы сравнить устройства.', 'We collect mini PC test results under one method in one place. No need to read dozens of reviews to compare devices.')}</p><a class="btn" href="${c.href('about')}">${tx('Подробнее', 'Read more')}</a></div><div class="panel"><h3>${tx('Есть мини-ПК для теста?', 'Have a mini PC for testing?')}</h3><p>${tx('Мы берём устройства на независимые тесты и публикуем результаты в базе.', 'We take devices for independent tests and publish results in the database.')}</p><a class="btn buy" href="${c.href('contact')}">${tx('Связаться с автором', 'Contact the author')}</a></div></section>`;
-  return { body, title: tx(`${NAME}: тесты мини-ПК, ИИ-серверов и NAS`, `${NAME}: mini PC, AI server and NAS tests`), desc: tx('Независимая база тестов мини-ПК: производительность, нагрев, TDP, апгрейд памяти, OCuLink. Сравнение и подбор под вашу задачу.', 'Independent mini PC test database: performance, heat, TDP, memory upgrades, OCuLink. Compare and pick for your task.'),
-    jsonld: [{ '@context': 'https://schema.org', '@type': 'WebSite', name: NAME, inLanguage: lang, ...(SITE_URL ? { url: `${SITE_URL}/${lang}/` } : {}) }], data: '' };
-}
-
 function pageCatalog(c) {
   const { tx, lang } = c, L = lang === 'ru' ? 0 : 1;
   const uniq = (k) => [...new Set(DEV.map((d) => d[k]).filter((v) => v != null && v !== ''))];
@@ -348,7 +325,7 @@ ${sliders}${flag('stock', 'Только в наличии', 'In stock only')}<la
 
 function pageAi(c) {
   const { tx, lang } = c;
-  const base = DEV.filter((d) => d.fit.ai.st !== 'no' || (isNum(d.vram) && d.vram >= 16));
+  const base = DEV.filter((d) => !d.demo && (d.fit.ai.st !== 'no' || (isNum(d.vram) && d.vram >= 16)));
   const defs = [
     { ic: 'ai', ru: 'Самый быстрый ответ', en: 'Fastest answers', val: (d) => d.llm, info: (d, L) => fmt(d.llm, L) + ' tok/s' },
     { ic: 'ram', ru: 'Больше памяти для моделей', en: 'Most model memory', val: (d) => d.vram, info: (d) => d.vram + ' GB · ' + (d.maxModel || '—') },
@@ -392,17 +369,17 @@ function pageMethod(c) {
     [tx('Что, если для устройства нет какого-то теста?', 'What if a device has no result for some test?'), tx('Устройство остаётся в базе. Пустой параметр пропускается: балл считается только по тем данным, что есть. Недостающие замеры мы дотестируем или добавим из других источников.', 'The device stays in the database. An empty field is skipped: scores use only the data available. Missing results are tested later or added from other sources.')],
     [tx('Как определяется, подходит ли мини-ПК под сценарий?', 'How do we decide a mini PC fits a use case?'), tx('У каждого сценария есть правила: например, студенту нужно не меньше 16 ГБ ОЗУ, а Homelab ещё и расширение памяти до 64 ГБ. Мы проверяем их по данным устройства. Если параметра нет, устройство помечается «мало данных», а не отбрасывается.', 'Every use case has rules: a student needs at least 16 GB of RAM, a Homelab also needs memory upgradable to 64 GB. We check them against the device data. If a value is missing the device is marked as needing data, not dropped.')],
     [tx('Откуда ссылки «Купить»?', 'Where do Buy links come from?'), tx('Это ссылки магазинов. Если они партнёрские, мы получаем комиссию, а цена для вас не меняется. На выбор устройств и баллы это не влияет.', 'These are store links. If they are affiliate links we earn a commission at no extra cost to you. They do not affect device selection or scores.')]];
-  const body = `${pagehead(tx('Методика', 'Method'), tx('Как мы тестируем', 'How we test'), tx('Каждый тест проводится одинаково, поэтому цифры разных устройств можно ставить рядом.', 'Every test runs the same way, so numbers from different devices can sit side by side.'))}
+  const body = `${pagehead(tx('Методика', 'Method'), tx('Как мы тестируем', 'How we test'), tx('Сверяйте версию теста, конфигурацию и режим питания. Рядом с результатом указываем источник, когда он известен.', 'Check benchmark versions, configurations and power limits. Results link to their sources when available.'))}
 <section class="wrap sec">${head2(tx('Метрики', 'Metrics'))}<div class="mgrid">${METRICS.map((m) => `<div><small>${m.u}</small><b>${tx(m.ru, m.en)}</b><p>${tx(m.hr, m.he)}</p></div>`).join('')}</div></section>
 <section class="wrap sec two"><div class="panel"><h3>${tx('Характеристики, которые мы отмечаем', 'Specs we flag')}</h3><ul class="list"><li>${tx('Память распаяна или расширяется. У многих мини-ПК с LPDDR5 память припаяна, и добавить её потом нельзя.', 'Whether memory is soldered or upgradable. Many LPDDR5 mini PCs have soldered memory that cannot be added to later.')}</li><li>${tx('Слоты под SSD и их число.', 'SSD slots and how many there are.')}</li><li>${tx('OCuLink: порт для подключения внешней видеокарты через переходник.', 'OCuLink: a port for connecting an external graphics card through an adapter.')}</li><li>${tx('USB4 / Thunderbolt: быстрые внешние накопители и eGPU.', 'USB4 / Thunderbolt: fast external storage and eGPU.')}</li></ul></div><div class="panel"><h3>${tx('Как считается рейтинг', 'How ranking works')}</h3><ul class="list"><li>${tx('Баллы от 0 до 100 показывают положение устройства внутри базы: 100 у лучшего, 0 у худшего. Когда база растёт, баллы пересчитываются.', "Scores of 0 to 100 show a device's position inside the database: 100 for the best, 0 for the worst. Scores recalculate as the database grows.")}</li><li>${tx('«Мой рейтинг» считает взвешенный балл по важности критериев, которую задаёте вы.', 'My ranking computes a weighted score from the importance you set.')}</li><li>${tx('Ссылки «Купить» могут быть партнёрскими. Мы получаем комиссию, цена для вас не меняется, баллы не зависят от ссылок.', 'Buy links may be affiliate links. We earn a commission at no extra cost to you and scores do not depend on links.')}</li></ul></div></section>
 <section class="wrap sec faq">${head2(tx('Частые вопросы', 'FAQ'))}${faq.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('')}</section>`;
-  return { body, title: tx(`Методика тестов мини-ПК | ${NAME}`, `Mini PC testing method | ${NAME}`), desc: tx('Как мы тестируем мини-ПК: Geekbench, Time Spy, локальные LLM, TDP и температура CPU. Единые условия для всех устройств.', 'How we test mini PCs: Geekbench, Time Spy, local LLMs, TDP and CPU temperature. Identical conditions for every device.'), jsonld: [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }], data: '' };
+  return { body, title: tx(`Методика тестов мини-ПК | ${NAME}`, `Mini PC testing method | ${NAME}`), desc: tx('Как мы тестируем мини-ПК: Geekbench, Time Spy, локальные LLM, TDP и температура CPU. Условия и источники результатов.', 'How we test mini PCs: Geekbench, Time Spy, local LLMs, TDP and CPU temperature. Conditions and sources for each result.'), jsonld: [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }], data: '' };
 }
 
 function pageAbout(c) {
   const { tx, lang } = c;
-  const txt = (lang === 'ru' ? site.aboutRu : site.aboutEn) || tx('MiniPC Bench — независимая база тестов мини-ПК. Мы с коллегой-обзорщиком проверяем устройства по единой методике и собираем результаты в одном месте, чтобы вам не приходилось читать десятки обзоров.', 'MiniPC Bench is an independent database of mini PC tests. A fellow reviewer and I test devices under one method and collect the results in one place, so you do not have to read dozens of reviews.');
-  const p = [[tx('Единая методика', 'One method'), tx('Все устройства проходят одни и те же тесты в одинаковых условиях. Так результаты можно сравнивать между собой.', 'All devices go through the same tests in the same conditions, so results can be compared.')], [tx('Замеры, а не пересказ', 'Measured, not retold'), tx('Температуру под нагрузкой и скорость локальных LLM мы замеряем сами. Этого нет в таблицах производителей.', 'We measure temperature under load and local LLM speed ourselves. You will not find that in manufacturer spec sheets.')], [tx('Честные рекомендации', 'Honest picks'), tx('Рейтинг считается по формуле и по вашим приоритетам. Партнёрские ссылки на него не влияют.', 'Rankings come from a formula and your priorities. Affiliate links do not affect them.')], [tx('Берём устройства на тест', 'We take devices for testing'), tx('Если вы производитель или продавец, напишите нам. Результаты публикуем независимо от того, как устройство справилось.', 'If you are a maker or a seller, write to us. We publish results however the device performs.')]];
+  const txt = (lang === 'ru' ? site.aboutRu : site.aboutEn) || tx('MiniPC Bench — независимая база тестов мини-ПК. Собираем характеристики производителей, результаты опубликованных обзоров и собственных тестов.', 'MiniPC Bench is an independent database of mini PC tests. We collect manufacturer specifications, published review results and our own measurements.');
+  const p = [[tx('Единая методика', 'One method'), tx('Единые поля позволяют сопоставить конфигурации. Условия разных обзоров могут различаться.', 'Common fields make configurations comparable. Test conditions vary across reviews.')], [tx('Замеры, а не пересказ', 'Measured, not retold'), tx('Для измерений указываем доступные сведения об источнике и конфигурации.', 'We record available source and configuration details for each measurement.')], [tx('Честные рекомендации', 'Honest picks'), tx('Рейтинг считается по формуле и по вашим приоритетам. Партнёрские ссылки на него не влияют.', 'Rankings come from a formula and your priorities. Affiliate links do not affect them.')], [tx('Берём устройства на тест', 'We take devices for testing'), tx('Если вы производитель или продавец, напишите нам. Результаты публикуем независимо от того, как устройство справилось.', 'If you are a maker or a seller, write to us. We publish results however the device performs.')]];
   const body = `${pagehead(tx('О проекте', 'About'), tx('Зачем нужен MiniPC Bench', 'Why MiniPC Bench exists'), esc(txt))}<section class="wrap sec"><div class="mgrid">${p.map(([t, d]) => `<div><b>${t}</b><p>${d}</p></div>`).join('')}</div><p class="more"><a class="btn buy" href="${c.href('contact')}">${tx('Связаться с нами', 'Contact us')}</a></p></section>`;
   return { body, title: tx(`О проекте | ${NAME}`, `About | ${NAME}`), desc: tx('MiniPC Bench: независимая база тестов мини-ПК с единой методикой, замерами нагрева и скорости локальных LLM.', 'MiniPC Bench: an independent mini PC test database with one method and temperature under load, TDP and upgrade options.'), data: '' };
 }
@@ -429,10 +406,10 @@ function fitPanel(d, c) {
 }
 function pageDevice(c, d) {
   const { tx, lang } = c, L = lang === 'ru' ? 0 : 1;
-  const yn2 = (v) => (v ? tx('да', 'yes') : tx('нет', 'no'));
+  const yn2 = (v) => v == null ? '—' : (v ? tx('да', 'yes') : tx('нет', 'no'));
   const specs = [[tx('Процессор', 'Processor'), d.cpu], [tx('Видеоядро', 'GPU'), d.gpu], [tx('Память', 'Memory'), d.ram ? `${d.ram} GB ${d.ramType || ''}` : ''], [tx('Апгрейд памяти', 'Memory upgrade'), d.ramSoldered === true ? tx('распаяна, не расширяется', 'soldered, not upgradable') : d.ramSoldered === false ? tx('расширяется', 'upgradable') + (d.ramMax ? tx(', до ', ', up to ') + d.ramMax + ' GB' : '') : ''], [tx('Накопитель', 'Storage'), d.storage], [tx('Слотов SSD', 'SSD slots'), isNum(d.ssd) ? String(d.ssd) : ''], ['OCuLink', yn2(d.oculink)], ['USB4 / Thunderbolt', yn2(d.usb4)], [tx('Отсеков под диски', 'Drive bays'), isNum(d.bays) ? String(d.bays) : ''], [tx('Сеть', 'Network'), d.lan], ['VRAM', isNum(d.vram) ? d.vram + ' GB' : ''], ['NPU', isNum(d.npu) ? d.npu + ' TOPS' : ''], [tx('Модели ИИ', 'AI models'), d.maxModel], [tx('TDP процессора', 'CPU TDP'), isNum(d.tdp) ? d.tdp + ' W' : ''], [tx('Температура CPU под нагрузкой', 'CPU temp under stress'), isNum(d.temp) ? d.temp + ' °C' : ''], [tx('Бренд', 'Brand'), d.brand], [tx('Цена', 'Price'), isNum(d.price) ? '$' + fmt(d.price, lang) : ''], [tx('Протестирован', 'Tested'), d.tested], [tx('Наличие', 'Availability'), isNum(d.avail) ? AVL[d.avail][L] : '']].filter((s) => s[1]);
   const grp = { cpu: tx('Процессор', 'CPU'), gfx: tx('Графика', 'Graphics'), storage: tx('Накопитель', 'Storage'), mem: tx('Память', 'Memory'), ai: tx('Локальный ИИ', 'Local AI') };
-  const mets = METRICS.filter((m) => isNum(d[m.k])).map((m) => { const v = d[m.k], ext = d.src[m.k] === 'ext'; return `<div class="mt"><span class="k wide" title="${esc(tx(m.hr, m.he))}">${esc(tx(m.ru, m.en))}</span><span class="bar"><i style="width:${pct(m.k, v).toFixed(0)}%"></i></span><span class="vv">${fmt(v, lang)} <small>${esc(m.u)}</small>${ext ? '<small class="ext" title="' + tx('Данные из внешнего источника', 'Data from an external source') + '">*</small>' : ''}</span></div>`; }).join('');
+  const mets = METRICS.filter((m) => isNum(d[m.k])).map((m) => { const v = d[m.k], ext = d.src[m.k] === 'ext'; return `<div class="mt"><span class="k wide" title="${esc(tx(m.hr, m.he))}">${esc(tx(m.ru, m.en))}</span><span class="bar"><i style="width:${pct(m.k, v).toFixed(0)}%"></i></span><span class="vv">${d.sources[m.k] ? '<a href="'+esc(d.sources[m.k])+'">'+fmt(v,lang)+'</a>' : fmt(v, lang)} <small>${esc(m.u)}</small>${d.contexts[m.k] ? '<small>'+esc(d.contexts[m.k])+'</small>' : ''}${ext ? '<small class="ext" title="' + tx('Данные из внешнего источника', 'Data from an external source') + '">*</small>' : ''}</span></div>`; }).join('');
   const hasExt = METRICS.some((m) => isNum(d[m.k]) && d.src[m.k] === 'ext');
   const cs = CATS.map(([k, ru, en]) => `<div class="mt"><span class="k">${k}</span><span class="bar"><i style="width:${d.s[k] === null ? 0 : Math.max(3, d.s[k])}%"></i></span><span class="vv">${dash(d.s[k])}</span></div>`).join('');
   const similar = DEV.filter((x) => x.slug !== d.slug).sort((a, b) => (fitKeys(b, 1).filter((u) => fitKeys(d, 1).includes(u)).length - fitKeys(a, 1).filter((u) => fitKeys(d, 1).includes(u)).length) || Math.abs(a.s.overall - d.s.overall) - Math.abs(b.s.overall - d.s.overall)).slice(0, 3);
@@ -441,7 +418,8 @@ function pageDevice(c, d) {
   const body = `<div class="wrap crumbs"><a href="${c.href('home')}">${tx('Главная', 'Home')}</a> / <a href="${c.href('catalog')}">${tx('Каталог', 'Catalog')}</a> / <span>${esc(d.name)}</span></div>
 <section class="devhero"><div class="wrap dev-grid"><div class="devart">${art}<span class="score big"><b>${dash(d.s.overall)}</b><small>${tx('общий балл', 'overall score')}</small></span></div><div class="devinfo"><div class="tags">${tagsHtml(d, c)}</div>${d.brand ? `<p class="brandline">${tx('Производитель', 'Brand')}: <a href="${c.href('brand', slugify(d.brand))}">${esc(d.brand)}</a></p>` : ''}<h1>${esc(d.name)}</h1><p class="lead">${esc(summary(d, c))}</p>${passport(d, c)}<div class="buyrow"><span class="price lg">${isNum(d.price) ? '$' + fmt(d.price, lang) : '—'}</span>${buyBtn(d, c, 'lg')}<a class="btn" href="${c.href('catalog')}?cmp=${d.slug}#compare">${tx('Сравнить', 'Compare')}</a></div>${d.demo ? `<p class="fine">${tx('Демонстрационные данные.', 'Demo data.')}</p>` : ''}</div></div></section>
 <section class="wrap sec dev-cols"><div class="panel"><h3>${tx('Результаты тестов', 'Test results')}</h3><div class="mts">${mets || `<p>${tx('Замеров пока нет.', 'No measurements yet.')}</p>`}</div>${hasExt ? `<p class="fine">* ${tx('данные из внешнего источника', 'data from an external source')}</p>` : ''}</div><div class="panel"><h3>${tx('Баллы по категориям (0–100)', 'Category scores (0–100)')}</h3><div class="mts">${CATS.map(([k, ru, en]) => `<div class="mt"><span class="k wide">${tx(({ overall: 'Общий', ai: 'Локальный ИИ', gfx: 'Графика', cool: 'Холодность', eff: 'Эффективность', value: 'Цена за баллы', avail: 'Наличие' })[k], ({ overall: 'Overall', ai: 'Local AI', gfx: 'Graphics', cool: 'Coolness', eff: 'Efficiency', value: 'Value', avail: 'Availability' })[k])}</span><span class="bar"><i style="width:${d.s[k] === null ? 0 : Math.max(3, d.s[k])}%"></i></span><span class="vv">${dash(d.s[k])}</span></div>`).join('')}</div></div></section>
-<section class="wrap sec"><div class="panel"><h3>${tx('Характеристики', 'Specifications')}</h3><div class="spec">${specs.map(([k, v]) => `<div><span>${k}</span><span>${esc(v)}</span></div>`).join('')}</div></div></section>
+<section class="wrap sec"><div class="panel"><h3>${tx('Характеристики', 'Specifications')}</h3>${d.specUrl ? '<p><a href="'+esc(d.specUrl)+'">'+tx('Источник характеристик','Specification source')+'</a></p>' : ''}<div class="spec">${specs.map(([k, v]) => `<div><span>${k}</span><span>${esc(v)}</span></div>`).join('')}</div></div></section>
+${isNum(d.cpuRef) ? '<section class="wrap sec"><div class="panel"><h3>'+tx('Ориентир по процессору','Processor reference')+'</h3><p>PassMark CPU Mark · '+fmt(d.cpuRef,lang)+' · '+tx('среднее по CPU','CPU average')+'</p>'+(d.cpuRefUrl?'<a href="'+esc(d.cpuRefUrl)+'">'+tx('Источник','Source')+'</a>':'')+'</div></section>' : ''}
 ${fitPanel(d, c)}
 ${d.reviews.length ? `<section class="wrap sec">${head2(tx('Обзоры этого устройства', 'Reviews of this device'))}<div class="revs">${d.reviews.map((r) => `<a class="rev" href="${esc(r.url)}" target="_blank" rel="noopener">${ic('book')}<span>${esc(r.title || r.url)}</span></a>`).join('')}</div></section>` : ''}
 ${similar.length ? `<section class="wrap sec">${head2(tx('Похожие устройства', 'Similar devices'))}<div class="cards">${similar.map((x) => card(x, c)).join('')}</div></section>` : ''}`;
@@ -492,7 +470,8 @@ ${meta.length ? `<section class="wrap sec"><div class="panel"><div class="spec">
 function write(rel, content) { const f = path.join(OUT, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, content); }
 fs.rmSync(OUT, { recursive: true, force: true });
 const urls = [];
-const builders = { home: pageHome, catalog: pageCatalog, ai: pageAi, nas: pageNas, brands: pageBrands, method: pageMethod, about: pageAbout, contact: pageContact };
+const index = mode => c => directory(c, DEV, METRICS, mode);
+const builders = { home: index('home'), catalog: index('catalog'), compare: index('compare'), advanced: pageCatalog, ai: pageAi, nas: index('nas'), brands: pageBrands, method: pageMethod, about: pageAbout, contact: pageContact };
 for (const lang of LANGS) {
   for (const key of PAGES) {
     const dir = dirOf(lang, key), c = ctxFor(lang, dir), o = builders[key](c);
@@ -518,7 +497,11 @@ write('404.html', `<!doctype html><html lang="en"><head><meta charset="utf-8"><m
 fs.mkdirSync(path.join(OUT, 'assets'), { recursive: true });
 for (const f of fs.readdirSync(path.join(ROOT, 'static'))) if (fs.statSync(path.join(ROOT, 'static', f)).isFile()) fs.copyFileSync(path.join(ROOT, 'static', f), path.join(OUT, 'assets', f));
 if (has('images')) { fs.mkdirSync(path.join(OUT, 'images'), { recursive: true }); for (const f of imgFiles) fs.copyFileSync(path.join(ROOT, 'images', f), path.join(OUT, 'images', f)); }
-// админка не публикуется на сайт: она лежит в папке admin/ и открывается с вашего компьютера
+// The hosted editor loads repository data after the owner connects GitHub.
+write('editor/index.html', rd('admin/index.html').replace('../static/style.css','../assets/style.css'));
+write('editor/admin.css', rd('admin/admin.css'));
+write('editor/admin.js', rd('admin/admin.js'));
+write('editor/data.js', 'window.MPB=' + JSON.stringify({crit,dev:readJson('data/devices.json', []).filter(d=>d.status!=='draft'),brands:BRANDS}) + ';');
 if (has('admin')) fs.writeFileSync(path.join(ROOT, 'admin/data.js'), 'window.MPB=' + JSON.stringify({ crit, dev: readJson('data/devices.json', []), brands: BRANDS }) + ';');
 if (has('data/CNAME')) fs.copyFileSync(path.join(ROOT, 'data/CNAME'), path.join(OUT, 'CNAME'));
 fs.writeFileSync(path.join(OUT, '.nojekyll'), '');
