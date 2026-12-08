@@ -13,8 +13,9 @@ export function directory(c, devices, metrics, mode, brand) {
   const compare = mode === 'compare';
   const heading = brand ? t('Каталог ','Catalog · ')+brand.name : compare ? t('Сравнение моделей', 'Compare models') : section ? section.title : t('Мини-ПК и NAS', 'Mini PCs and NAS');
   const intro = section ? section.desc : brand ? t('Характеристики и результаты тестов устройств '+brand.name+' в каталоге MiniPC Bench.','Specifications and benchmark results for '+brand.name+' devices in the MiniPC Bench catalog.') : compare ? t('Конфигурации, характеристики и результаты тестов рядом.', 'Configurations, specifications and benchmark results side by side.') : t('Выберите модели, чтобы сопоставить характеристики и результаты тестов.', 'Select models to compare their specifications and benchmark results.');
+  if (section) devices = devices.filter(d => d.ff === section.key);
   const list = devices.map(d => ({
-    slug:d.slug, name:d.name, brand:d.brand, type:d.ff, demo:d.demo,
+    image:d.image ? c.img(d.image) : c.asset(d.ff+'-placeholder.svg'), placeholder:!d.image, slug:d.slug, name:d.name, brand:d.brand, type:d.ff, demo:d.demo,
     cpu:d.cpu, gpu:d.gpu, ram:d.ram, ramType:d.ramType, ramMax:d.ramMax,
     soldered:d.ramSoldered, ssd:d.ssd, storage:d.storage, ports:d.ports, ecc:d.ecc, reviews:d.reviews, usb4:d.usb4, oculink:d.oculink,
     nasOs:d.nasOs==='barebone-no-os'?t('Без ОС (barebone)','No OS (barebone)'):d.nasOs, bays:d.bays, lan:d.lan, lanG:d.lanG, tdp:d.tdp, temp:d.temp, specs:d.specUrl, cpuRef:d.cpuRef, cpuRefUrl:d.cpuRefUrl,
@@ -55,12 +56,13 @@ export function directory(c, devices, metrics, mode, brand) {
     <a class="cover-button" href="#browse">${t('Подобрать устройство', 'Find a device')} ↓</a></div>${chart}</header>
     <h2 id="browse" class="browse-heading">${t('Какое устройство ищете?', 'Which device are you looking for?')}</h2>` :
     `<header class="section-cover"><p class="eyebrow">${label}</p><h1>${text(heading)}</h1><p class="lead">${text(intro)}</p></header>`;
-  if (home) {
+  if (home || (mode==='catalog' && !brand)) {
     const links = sections.map(entry => {
       const count = pool.filter(d => d.ff === entry.key).length;
-      return `<a class="tile category-link" href="${c.href(entry.key)}"><b>${entry.title}</b><span>${entry.desc}</span><strong>${t('В каталоге', 'In catalog')} · ${count} →</strong></a>`;
+      return `<a class="tile category-link" href="${c.href(entry.key)}"><img class="category-art" src="${c.asset(entry.key+'-placeholder.svg')}" alt=""><b>${entry.title}</b><span>${entry.desc}</span><strong>${t('В каталоге', 'In catalog')} · ${count} →</strong></a>`;
     }).join('');
-    return {title:heading+' | MiniPC Bench',desc:intro,body:`<section class="wrap index-page">${banner}<div class="tiles category-links">${links}</div></section>`};
+    const legacy = home ? '' : `<script>const id=new URLSearchParams(location.search).get('cmp');const route=new Map(${JSON.stringify(list.map(d=>[d.slug,c.href(d.type)]))});if(route.has(id))location.replace(route.get(id)+'?cmp='+encodeURIComponent(id));</script>`;
+    return {title:heading+' | MiniPC Bench',desc:intro,data:legacy,body:`<section class="wrap index-page">${banner}<div class="tiles category-links">${links}</div></section>`};
   }
-  return {title:heading+' | MiniPC Bench',desc:intro,body:'<section class="wrap index-page">'+banner+contents+'<noscript>'+t('Для интерактивного сравнения включите JavaScript.','Enable JavaScript for interactive comparisons.')+'</noscript></section>',data:'<script type="application/json" id="directory-data">'+json+'</script><script src="'+c.asset('directory.js')+'" defer></script>'};
+  return {title:heading+' | MiniPC Bench',desc:intro,body:'<section class="wrap index-page">'+banner+contents+'<noscript>'+t('Для интерактивного сравнения включите JavaScript.','Enable JavaScript for interactive comparisons.')+'</noscript></section>',data:'<script type="application/json" id="directory-data">'+json+'</script><script src="'+c.asset('directory.js')+'?v=thumb1" defer></script>'};
 }

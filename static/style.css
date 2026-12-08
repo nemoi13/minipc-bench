@@ -231,3 +231,8 @@ body{background:var(--paper)}
 .storage-tools{grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
 .storage-tools label:has(#min-ram),.storage-tools label:has(#metric){display:none}
 .nas-tools{grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+.model-thumb{display:block;float:left;width:76px;height:54px;object-fit:contain;background:var(--panel);border-radius:9px;margin:0 12px 4px 0}
+.category-link .category-art{height:90px;width:145px;object-fit:contain;align-self:flex-start}
+.model-grid td:has(.model-thumb){min-width:205px}
+@media(max-width:600px){.model-thumb{width:58px;height:44px;margin-right:8px}}
+.art img.placeholder-art,.devart img.placeholder-art{object-fit:contain;width:100%;height:100%}

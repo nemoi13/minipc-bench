@@ -23,6 +23,14 @@
     const el=node('a',label); el.href=target; return el;
   }
   const fmt=v=>v==null||v===''?'—':typeof v==='boolean'?(v?t('Да','Yes'):t('Нет','No')):typeof v==='number'?v.toLocaleString(document.documentElement.lang):v;
+  function thumbnail(d){
+    const img=node('img');
+    img.src=d.image;
+    img.alt=d.placeholder?t('Иллюстрация категории','Category illustration'):d.name;
+    img.loading='lazy';
+    img.className='model-thumb';
+    return img;
+  }
   function measurement(d,key) {
     const cell=node('td');
     const val=d.bench[key];
@@ -39,7 +47,7 @@
     if(ids.length<2){target.append(node('p',t('Выберите хотя бы две модели в каталоге.','Select at least two models in the catalog.')));return;}
     const table=node('table'); table.className='model-grid comparison-grid';
     const head=table.createTHead().insertRow();head.append(node('th',t('Параметр','Specification')));
-    ids.forEach(id=>{const d=byId.get(id),cell=node('th');cell.append(link(d.name+(d.demo?' · DEMO':''),d.url));head.append(cell);});
+    ids.forEach(id=>{const d=byId.get(id),cell=node('th');cell.append(thumbnail(d),link(d.name+(d.demo?' · DEMO':''),d.url));head.append(cell);});
     const body=table.createTBody();
     const measured=metrics.filter(m=>ids.some(id=>byId.get(id).bench[m.key]!=null));
     if(!measured.length){
@@ -105,7 +113,7 @@
       box.type='checkbox';box.checked=selected.has(d.slug);box.setAttribute('aria-label',d.name);
       box.onchange=()=>{if(box.checked)selected.add(d.slug);else selected.delete(d.slug);remember();controls();};
       cell.append(box);row.append(cell);
-      const model=node('td');model.append(link(d.name,d.url),node('small',d.demo?'DEMO':d.type==='mini'?t('Мини-ПК','Mini PC'):d.type.toUpperCase()));
+      const model=node('td');model.append(thumbnail(d),link(d.name,d.url),node('small',d.demo?'DEMO':d.type==='mini'?t('Мини-ПК','Mini PC'):d.type.toUpperCase()));
       const ramLabel=d.ram==null?fmt(d.ramType):fmt(d.ram)+' GB';
       if(nas){
         const memory=[d.ram==null?'':fmt(d.ram)+' GB',d.ramType].filter(Boolean).join(' ');
