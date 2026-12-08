@@ -768,7 +768,8 @@
   "sumRu": "16 ГБ в готовой конфигурации производителя. Также доступна версия barebone.",
   "sumEn": "16 GB manufacturer configuration. A barebones option is also offered.",
   "specUrl": "https://www.minisforum.com/products/n5",
-  "brandId": "minisforum"
+  "brandId": "minisforum",
+  "nasOs": "MinisCloud OS"
  },
  {
   "slug": "minisforum-n5-pro",
@@ -805,7 +806,8 @@
     "lang": "en"
    }
   ],
-  "brandId": "minisforum"
+  "brandId": "minisforum",
+  "nasOs": "MinisCloud OS"
  },
  {
   "slug": "ugreen-dxp4800-pro",
@@ -836,7 +838,8 @@
     "lang": "en"
    }
   ],
-  "brandId": "ugreen"
+  "brandId": "ugreen",
+  "nasOs": "UGOS Pro"
  },
  {
   "slug": "ugreen-dh4300-plus",
@@ -868,7 +871,9 @@
     "lang": "en"
    }
   ],
-  "brandId": "ugreen"
+  "brandId": "ugreen",
+  "nasOs": "UGOS Pro",
+  "ssd": 0
  },
  {
   "slug": "ugreen-dh2300",
@@ -900,7 +905,9 @@
     "lang": "en"
    }
   ],
-  "brandId": "ugreen"
+  "brandId": "ugreen",
+  "nasOs": "UGOS Pro",
+  "ssd": 0
  },
  {
   "slug": "qiyun-feiniu-6-bay",
@@ -938,7 +945,8 @@
   "sumRu": "Параметры версии 2.5GbE из магазина LincPlus. Распаянная память, 64 ГБ eMMC для LincOS.",
   "sumEn": "LincPlus 2.5GbE configuration. Soldered RAM and 64 GB eMMC for LincOS.",
   "specUrl": "https://store.lincplustech.com/en-de/products/lincstation-e1-network-attached-storage",
-  "brandId": "lincstation"
+  "brandId": "lincstation",
+  "nasOs": "LincOS"
  },
  {
   "slug": "unifi-unas-2",
@@ -958,7 +966,8 @@
   "sumRu": "Настольный NAS с питанием PoE++ и внешним портом USB-C 5 Гбит/с.",
   "sumEn": "Desktop NAS with PoE++ power and an external 5 Gbps USB-C port.",
   "specUrl": "https://techspecs.ui.com/unifi/integrations/unas-2",
-  "brandId": "ubiquiti"
+  "brandId": "ubiquiti",
+  "nasOs": "UniFi OS / Drive"
  },
  {
   "slug": "asustor-drivestor-2-gen2-as1202t",
@@ -981,7 +990,8 @@
   "sumRu": "Оперативная память распаяна. 8 ГБ eMMC, три порта USB-A 5 Гбит/с.",
   "sumEn": "Fixed RAM. 8 GB eMMC and three 5 Gbps USB-A ports.",
   "specUrl": "https://www.asustor.com/en/product/spec?p_id=97",
-  "brandId": "asustor"
+  "brandId": "asustor",
+  "nasOs": "ADM"
  },
  {
   "slug": "lincstation-n1",
@@ -1006,7 +1016,8 @@
   "sumRu": "Распаянная память и 128 ГБ eMMC. SATA-отсеки рассчитаны на накопители толщиной до 9,5 мм.",
   "sumEn": "Soldered RAM and 128 GB eMMC. SATA bays take drives up to 9.5 mm thick.",
   "specUrl": "https://www.lincplustech.com/products/lincstation-n1-network-attached-storage",
-  "brandId": "lincstation"
+  "brandId": "lincstation",
+  "nasOs": "Unraid"
  },
  {
   "slug": "unifi-unas-pro-4",
@@ -1027,7 +1038,8 @@
   "sumRu": "Корпус для стойки 1U. Два M.2 предназначены для SSD-кэша.",
   "sumEn": "1U rackmount enclosure. The two M.2 slots support SSD caching.",
   "specUrl": "https://techspecs.ui.com/unifi/integrations/unas-pro-4",
-  "brandId": "ubiquiti"
+  "brandId": "ubiquiti",
+  "nasOs": "UniFi OS / Drive"
  },
  {
   "slug": "lincstation-n2r",
@@ -1052,7 +1064,8 @@
   "sumRu": "Распаянная память, 128 ГБ eMMC, лицензия Unraid Starter в комплекте.",
   "sumEn": "Soldered RAM, 128 GB eMMC and an included Unraid Starter license.",
   "specUrl": "https://store.lincplustech.com/products/lincstation-n2r-network-attached-storage",
-  "brandId": "lincstation"
+  "brandId": "lincstation",
+  "nasOs": "Unraid"
  },
  {
   "slug": "beelink-me-mini",
@@ -1100,7 +1113,8 @@
   "lanPorts": 1,
   "lanG": 2.5,
   "specUrl": "https://www.terra-master.com/products/f2-425",
-  "brandId": "terramaster"
+  "brandId": "terramaster",
+  "nasOs": "TOS"
  },
  {
   "slug": "terramaster-f4-425",
@@ -1123,7 +1137,8 @@
   "lanPorts": 1,
   "lanG": 2.5,
   "specUrl": "https://www.terra-master.com/products/f4-425",
-  "brandId": "terramaster"
+  "brandId": "terramaster",
+  "nasOs": "TOS"
  },
  {
   "slug": "terramaster-f4-425-plus",
@@ -1154,7 +1169,8 @@
     "lang": "ru"
    }
   ],
-  "brandId": "terramaster"
+  "brandId": "terramaster",
+  "nasOs": "TOS"
  },
  {
   "slug": "terramaster-d4-ssd",
@@ -1194,7 +1210,8 @@
   "lanPorts": 2,
   "lanG": 10,
   "specUrl": "https://www.terra-master.com/products/f6-424-max",
-  "brandId": "terramaster"
+  "brandId": "terramaster",
+  "nasOs": "TOS"
  },
  {
   "slug": "terramaster-f8-ssd-plus",
@@ -1218,7 +1235,8 @@
   "lanPorts": 1,
   "lanG": 10,
   "specUrl": "https://www.terra-master.com/products/f8-ssd-plus",
-  "brandId": "terramaster"
+  "brandId": "terramaster",
+  "nasOs": "TOS"
  },
  {
   "slug": "terramaster-t9-500-pro",
@@ -1248,7 +1266,8 @@
     "lang": "en"
    }
   ],
-  "brandId": "terramaster"
+  "brandId": "terramaster",
+  "nasOs": "TOS"
  },
  {
   "slug": "terramaster-f4-424",
@@ -1279,7 +1298,8 @@
     "lang": "ru"
    }
   ],
-  "brandId": "terramaster"
+  "brandId": "terramaster",
+  "nasOs": "TOS"
  },
  {
   "slug": "terramaster-f8-ssd",
@@ -1310,7 +1330,8 @@
     "lang": "ru"
    }
   ],
-  "brandId": "terramaster"
+  "brandId": "terramaster",
+  "nasOs": "TOS"
  },
  {
   "slug": "aoostar-wtr-pro-n100",
@@ -1330,7 +1351,8 @@
   "lanPorts": 2,
   "lanG": 2.5,
   "specUrl": "https://kuibu.net/aoostar/wtr-pro-n100/",
-  "brandId": "aoostar"
+  "brandId": "aoostar",
+  "nasOs": "barebone-no-os"
  },
  {
   "slug": "aoostar-wtr-pro-n150",

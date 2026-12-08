@@ -230,3 +230,4 @@ body{background:var(--paper)}
 .category-link strong{margin-top:auto;padding-top:16px;color:var(--violet);font-size:14px}
 .storage-tools{grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
 .storage-tools label:has(#min-ram),.storage-tools label:has(#metric){display:none}
+.nas-tools{grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}

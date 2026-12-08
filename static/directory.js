@@ -48,7 +48,7 @@
       cell.textContent=t('Для выбранных моделей результаты бенчмарков пока не добавлены.','Benchmark results have yet to be added for these models.');
     }
     measured.forEach(m=>{const row=body.insertRow();row.append(node('th',m.name+' · '+m.unit));ids.forEach(id=>row.append(measurement(byId.get(id),m.key)));});
-    const fields=[['cpu','CPU'],['gpu','GPU'],['ram','RAM, GB'],['ramType',t('Тип ОЗУ','Memory type')],['ramMax',t('Предел ОЗУ, ГБ','Maximum RAM, GB')],['ecc', 'ECC'],['ports',t('Интерфейсы','Interfaces')],['soldered',t('Распаянная память','Soldered memory')],['storage',t('Накопитель','Storage')],['ssd',t('Слоты M.2 для SSD','M.2 SSD slots')],['bays',t('Отсеки SATA','SATA bays')],['lan',t('Сеть','Network')],['lanG','GbE'],['usb4','USB4'],['oculink','OCuLink'],['tdp','TDP, W'],['temp','CPU, °C']];
+    const fields=[['nasOs',t('Штатная ОС','Standard OS')],['cpu','CPU'],['gpu','GPU'],['ram','RAM, GB'],['ramType',t('Тип ОЗУ','Memory type')],['ramMax',t('Предел ОЗУ, ГБ','Maximum RAM, GB')],['ecc', 'ECC'],['ports',t('Интерфейсы','Interfaces')],['soldered',t('Распаянная память','Soldered memory')],['storage',t('Накопитель','Storage')],['ssd',t('Слоты M.2 для SSD','M.2 SSD slots')],['bays',t('Отсеки SATA','SATA bays')],['lan',t('Сеть','Network')],['lanG','GbE'],['usb4','USB4'],['oculink','OCuLink'],['tdp','TDP, W'],['temp','CPU, °C']];
     fields.filter(([key])=>ids.some(id=>byId.get(id)[key]!=null && byId.get(id)[key]!=='' )).forEach(([key,label])=>{const row=body.insertRow();row.append(node('th',label));ids.forEach(id=>row.append(node('td',fmt(byId.get(id)[key]))));});
     const sourceRow=body.insertRow();
     sourceRow.append(node('th',t('Источники','Sources')));
@@ -72,7 +72,7 @@
   }
   const nas=mode==='nas';
   const das=mode==='das';
-  if(['mini','nas','das'].includes(mode)){$('form-factor').value=mode;$('form-factor').disabled=true;}
+  if(['mini','das'].includes(mode)){$('form-factor').value=mode;$('form-factor').disabled=true;}
   if(params.has('cmp'))remember();
   const compareBase=$('open-compare').getAttribute('href');
   function controls(){
@@ -83,16 +83,22 @@
     action.setAttribute('aria-disabled',String(selected.size<2));
     $('reset-choice').disabled=!selected.size;
   }
+  function matchesNas(d){
+    const bays=$('nas-bays').value, m2=$('nas-m2').value, cpu=$('nas-cpu').value, os=$('nas-os').value;
+    return (!bays || d.bays===Number(bays)) && (!m2 || (m2==='yes' ? d.ssd>0 : d.ssd===Number(m2)))
+      && (!cpu || cpu===d.cpu) && (!os || (os==='unknown' ? !d.nasOs : os===d.nasOs));
+  }
   function draw(){
-    const key=$('metric').value, m=metrics.find(entry=>entry.key===key);
+    const key=$('metric')?.value, m=metrics.find(entry=>entry.key===key);
     const term=$('model-query').value.trim().toLowerCase(),ram=Number($('min-ram').value)||0;
     const devices=list.filter(d=>
-      (!d.demo||$('show-demo')?.checked)&&(!$('form-factor').value||d.type===$('form-factor').value)&&
+      (!d.demo||$('show-demo')?.checked)&&(nas ? d.type==='nas' : (!$('form-factor').value||d.type===$('form-factor').value))&&
       (!$('maker').value||d.brand===$('maker').value)&&(!ram||d.ram>=ram)&&
+      (!nas || (matchesNas(d))) &&
       [d.name,d.brand,d.cpu,d.gpu].join(' ').toLowerCase().includes(term));
     devices.sort((a,b)=>(b.bench[key]??-1)-(a.bench[key]??-1)||a.name.localeCompare(b.name));
     const hdr=node('tr');
-    [t('Выбор','Select'),t('Модель','Model'),...(das?[t('Накопители','Drives'),'M.2',t('Отсеки SATA','SATA bays'),t('Подключение','Connection')]:['CPU',nas?t('Накопители','Drives'):'GPU',nas?t('Сеть','Network'):'RAM',m?m.name+' · '+m.unit:nas?'RAM':t('Сеть','Network')])].forEach(s=>hdr.append(node('th',s)));
+    [t('Выбор','Select'),t('Модель','Model'),...(nas?[t('Отсеки SATA','SATA bays'),'M.2','CPU','RAM',t('Штатная ОС','Standard OS'),t('Сеть','Network')]:das?[t('Накопители','Drives'),'M.2',t('Отсеки SATA','SATA bays'),t('Подключение','Connection')]:['CPU',nas?t('Накопители','Drives'):'GPU',nas?t('Сеть','Network'):'RAM',m?m.name+' · '+m.unit:nas?'RAM':t('Сеть','Network')])].forEach(s=>hdr.append(node('th',s)));
     $('model-head').replaceChildren(hdr);
     const rows=devices.map(d=>{
       const row=node('tr'),cell=node('td'),box=node('input');
@@ -101,6 +107,11 @@
       cell.append(box);row.append(cell);
       const model=node('td');model.append(link(d.name,d.url),node('small',d.demo?'DEMO':d.type==='mini'?t('Мини-ПК','Mini PC'):d.type.toUpperCase()));
       const ramLabel=d.ram==null?fmt(d.ramType):fmt(d.ram)+' GB';
+      if(nas){
+        const memory=[d.ram==null?'':fmt(d.ram)+' GB',d.ramType].filter(Boolean).join(' ');
+        row.append(model,...[d.bays,d.ssd,d.cpu,memory,d.nasOs||t('Нет данных','Unknown'),d.lan].map(v=>node('td',fmt(v))));
+        return row;
+      }
       if(das){row.append(model,...[d.storage,d.ssd,d.bays,d.ports].map(v=>node('td',fmt(v))));return row;}
       row.append(model,node('td',fmt(d.cpu)),node('td',fmt(nas?d.storage:d.gpu)),
         node('td',nas?fmt(d.lan||d.lanG):ramLabel),m?measurement(d,key):node('td',nas?ramLabel:fmt(d.lan)));
@@ -108,10 +119,10 @@
     });
     $('matches').textContent=t('Моделей: ','Models: ')+rows.length;
     if(m)$('matches').textContent+=t(' · с результатом: ',' · with a score: ')+devices.filter(d=>d.bench[key]!=null).length;
-    if(!rows.length){const tr=node('tr'),td=node('td',t('Подходящих моделей пока нет.','No matching models yet.'));td.colSpan=6;tr.append(td);rows.push(tr);}
+    if(!rows.length){const tr=node('tr'),td=node('td',t('Подходящих моделей пока нет.','No matching models yet.'));td.colSpan=hdr.children.length;tr.append(td);rows.push(tr);}
     $('model-list').replaceChildren(...rows);controls();
   }
-  ['model-query','form-factor','maker','min-ram','metric','show-demo'].forEach(id=>$(id)?.addEventListener('input',draw));
+  ['model-query','form-factor','maker','min-ram','metric','show-demo','nas-bays','nas-m2','nas-cpu','nas-os'].forEach(id=>$(id)?.addEventListener('input',draw));
   $('reset-choice').onclick=()=>{selected.clear();remember();draw();};
   draw();
 })();
