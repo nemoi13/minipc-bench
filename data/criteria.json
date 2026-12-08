@@ -1027,6 +1027,17 @@
    "he": "Cinebench R23, multi-core, default 10 minutes."
   },
   {
+   "k": "cb23_s",
+   "ru": "Cinebench R23, одно ядро",
+   "en": "Cinebench R23 single-core",
+   "u": "pts",
+   "group": "cpu",
+   "hi": 1,
+   "core": false,
+   "hr": "Результат одноядерного теста Cinebench R23.",
+   "he": "Cinebench R23 single-core score."
+  },
+  {
    "k": "cpuz_s",
    "ru": "CPU-Z Bench, 1 поток",
    "en": "CPU-Z Bench, single thread",

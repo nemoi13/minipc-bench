@@ -41,6 +41,13 @@
     const head=table.createTHead().insertRow();head.append(node('th',t('Параметр','Specification')));
     ids.forEach(id=>{const d=byId.get(id),cell=node('th');cell.append(link(d.name+(d.demo?' · DEMO':''),d.url));head.append(cell);});
     const body=table.createTBody();
+    const measured=metrics.filter(m=>ids.some(id=>byId.get(id).bench[m.key]!=null));
+    if(!measured.length){
+      const cell=body.insertRow().insertCell();
+      cell.colSpan=ids.length+1;
+      cell.textContent=t('Для выбранных моделей результаты бенчмарков пока не добавлены.','Benchmark results have yet to be added for these models.');
+    }
+    measured.forEach(m=>{const row=body.insertRow();row.append(node('th',m.name+' · '+m.unit));ids.forEach(id=>row.append(measurement(byId.get(id),m.key)));});
     const fields=[['cpu','CPU'],['gpu','GPU'],['ram','RAM, GB'],['ramType',t('Тип ОЗУ','Memory type')],['ramMax',t('Предел ОЗУ, ГБ','Maximum RAM, GB')],['ecc', 'ECC'],['ports',t('Интерфейсы','Interfaces')],['soldered',t('Распаянная память','Soldered memory')],['storage',t('Накопитель','Storage')],['ssd',t('Слоты M.2 для SSD','M.2 SSD slots')],['bays',t('Отсеки SATA','SATA bays')],['lan',t('Сеть','Network')],['lanG','GbE'],['usb4','USB4'],['oculink','OCuLink'],['tdp','TDP, W'],['temp','CPU, °C']];
     fields.filter(([key])=>ids.some(id=>byId.get(id)[key]!=null && byId.get(id)[key]!=='' )).forEach(([key,label])=>{const row=body.insertRow();row.append(node('th',label));ids.forEach(id=>row.append(node('td',fmt(byId.get(id)[key]))));});
     const sourceRow=body.insertRow();
@@ -56,13 +63,6 @@
       if(!cell.childNodes.length)cell.textContent='—';
       sourceRow.append(cell);
     });
-    const measured=metrics.filter(m=>ids.some(id=>byId.get(id).bench[m.key]!=null));
-    if(!measured.length){
-      const cell=body.insertRow().insertCell();
-      cell.colSpan=ids.length+1;
-      cell.textContent=t('Для выбранных моделей результаты бенчмарков пока не добавлены.','Benchmark results have yet to be added for these models.');
-    }
-    measured.forEach(m=>{const row=body.insertRow();row.append(node('th',m.name+' · '+m.unit));ids.forEach(id=>row.append(measurement(byId.get(id),m.key)));});
     if(ids.some(id=>byId.get(id).cpuRef!=null)){
       const row=body.insertRow();
       row.append(node('th',t('Справочно · средний CPU Mark процессора','Reference · average CPU Mark for processor')));
@@ -105,6 +105,7 @@
       return row;
     });
     $('matches').textContent=t('Моделей: ','Models: ')+rows.length;
+    if(m)$('matches').textContent+=t(' · с результатом: ',' · with a score: ')+devices.filter(d=>d.bench[key]!=null).length;
     if(!rows.length){const tr=node('tr'),td=node('td',t('Подходящих моделей пока нет.','No matching models yet.'));td.colSpan=6;tr.append(td);rows.push(tr);}
     $('model-list').replaceChildren(...rows);controls();
   }

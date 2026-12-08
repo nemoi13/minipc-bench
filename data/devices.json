@@ -67,7 +67,13 @@
   "temp": 68,
   "uses": [],
   "avail": null,
-  "bench": {},
+  "bench": {
+   "pm_cpu": 15490,
+   "cb23": 5950,
+   "cb23_s": 1300,
+   "cpuz_s": 539,
+   "cpuz_m": 3483
+  },
   "sumRu": "Два слота SO-DIMM, до 64 ГБ.",
   "sumEn": "Two SO-DIMM slots, up to 64 GB.",
   "reviews": [
@@ -79,11 +85,31 @@
   ],
   "status": "published",
   "demo": false,
-  "benchSrc": {},
+  "benchSrc": {
+   "pm_cpu": "ext",
+   "cb23": "ext",
+   "cb23_s": "ext",
+   "cpuz_s": "ext",
+   "cpuz_m": "ext"
+  },
   "lanPorts": 1,
   "ports": "2 × HDMI, USB-C (DP), 4 × USB-A, 3.5 mm",
   "specUrl": "https://www.ixbt.com/live/platform/obzor-mini-pk-ninkear-m7-zheleznoe-preimuschestvo.html",
-  "brandId": "ninkear"
+  "brandId": "ninkear",
+  "benchUrl": {
+   "pm_cpu": "https://ninkear.com/ru/blogs/news/ninkear-m7-mini-pc-test-performance-of-components-and-device-capabilities",
+   "cb23": "https://ninkear.com/ru/blogs/news/ninkear-m7-mini-pc-test-performance-of-components-and-device-capabilities",
+   "cb23_s": "https://ninkear.com/ru/blogs/news/ninkear-m7-mini-pc-test-performance-of-components-and-device-capabilities",
+   "cpuz_s": "https://ninkear.com/ru/blogs/news/ninkear-m7-mini-pc-test-performance-of-components-and-device-capabilities",
+   "cpuz_m": "https://ninkear.com/ru/blogs/news/ninkear-m7-mini-pc-test-performance-of-components-and-device-capabilities"
+  },
+  "benchConfig": {
+   "pm_cpu": "AMD Ryzen 5 7430U",
+   "cb23": "AMD Ryzen 5 7430U",
+   "cb23_s": "AMD Ryzen 5 7430U",
+   "cpuz_s": "AMD Ryzen 5 7430U · 45 W",
+   "cpuz_m": "AMD Ryzen 5 7430U · 45 W"
+  }
  },
  {
   "slug": "ninkear-mbox18",
@@ -161,7 +187,27 @@
     "lang": "ru"
    }
   ],
-  "brandId": "ninkear"
+  "brandId": "ninkear",
+  "bench": {
+   "cb23": 2337,
+   "cb23_s": 913,
+   "pm_total": 1498.8
+  },
+  "benchUrl": {
+   "cb23": "https://www.ixbt.com/live/platform/obzor-mini-pk-ninkear-n10-pro-oni-razognali-ego-v-4-raza-i-teper-on-stal-interesnee.html",
+   "cb23_s": "https://www.ixbt.com/live/platform/obzor-mini-pk-ninkear-n10-pro-oni-razognali-ego-v-4-raza-i-teper-on-stal-interesnee.html",
+   "pm_total": "https://www.ixbt.com/live/platform/obzor-mini-pk-ninkear-n10-pro-oni-razognali-ego-v-4-raza-i-teper-on-stal-interesnee.html"
+  },
+  "benchSrc": {
+   "cb23": "ext",
+   "cb23_s": "ext",
+   "pm_total": "ext"
+  },
+  "benchConfig": {
+   "cb23": "Intel Processor N150",
+   "cb23_s": "Intel Processor N150",
+   "pm_total": "Intel Processor N150 · PerformanceTest 11"
+  }
  },
  {
   "slug": "firebat-f1-24gb",
@@ -194,16 +240,32 @@
    }
   ],
   "bench": {
-   "sn_light": 2158
+   "sn_light": 2158,
+   "pm_total": 5928.5,
+   "pm_cpu": 23973,
+   "pm_3d": 6076,
+   "pcmark10": 6681
   },
   "benchSrc": {
-   "sn_light": "ext"
+   "sn_light": "ext",
+   "pm_total": "ext",
+   "pm_cpu": "ext",
+   "pm_3d": "ext",
+   "pcmark10": "ext"
   },
   "benchUrl": {
-   "sn_light": "https://www.ixbt.com/live/platform/obzor-mini-pk-firebat-f1-rabota-nad-oshibkami-ili-daungreyd.html"
+   "sn_light": "https://www.ixbt.com/live/platform/obzor-mini-pk-firebat-f1-rabota-nad-oshibkami-ili-daungreyd.html",
+   "pm_total": "https://www.ixbt.com/live/platform/obzor-mini-pk-firebat-f1-rabota-nad-oshibkami-ili-daungreyd.html",
+   "pm_cpu": "https://www.ixbt.com/live/platform/obzor-mini-pk-firebat-f1-rabota-nad-oshibkami-ili-daungreyd.html",
+   "pm_3d": "https://www.ixbt.com/live/platform/obzor-mini-pk-firebat-f1-rabota-nad-oshibkami-ili-daungreyd.html",
+   "pcmark10": "https://www.ixbt.com/live/platform/obzor-mini-pk-firebat-f1-rabota-nad-oshibkami-ili-daungreyd.html"
   },
   "benchConfig": {
-   "sn_light": "Ryzen 5 7640HS · 24 GB LPDDR5"
+   "sn_light": "Ryzen 5 7640HS · 24 GB LPDDR5",
+   "pm_total": "AMD Ryzen 5 7640HS",
+   "pm_cpu": "AMD Ryzen 5 7640HS",
+   "pm_3d": "AMD Ryzen 5 7640HS",
+   "pcmark10": "AMD Ryzen 5 7640HS"
   },
   "brandId": "firebat"
  },
@@ -330,22 +392,30 @@
   "bench": {
    "sn_light": 1427,
    "cb23": 10899,
-   "pcmark10": 6370
+   "pcmark10": 6370,
+   "pm_total": 4863.8,
+   "cb23_s": 1676
   },
   "benchSrc": {
    "sn_light": "ext",
    "cb23": "ext",
-   "pcmark10": "ext"
+   "pcmark10": "ext",
+   "pm_total": "ext",
+   "cb23_s": "ext"
   },
   "benchUrl": {
    "sn_light": "https://www.ixbt.com/live/platform/obzor-mini-pk-firebat-f1-chto-za-zver-etot-ryzen-5-7640hs.html",
    "cb23": "https://www.ixbt.com/live/platform/obzor-mini-pk-firebat-f1-chto-za-zver-etot-ryzen-5-7640hs.html",
-   "pcmark10": "https://www.ixbt.com/live/platform/obzor-mini-pk-firebat-f1-chto-za-zver-etot-ryzen-5-7640hs.html"
+   "pcmark10": "https://www.ixbt.com/live/platform/obzor-mini-pk-firebat-f1-chto-za-zver-etot-ryzen-5-7640hs.html",
+   "pm_total": "https://www.ixbt.com/live/platform/obzor-mini-pk-firebat-f1-chto-za-zver-etot-ryzen-5-7640hs.html",
+   "cb23_s": "https://www.ixbt.com/live/platform/obzor-mini-pk-firebat-f1-chto-za-zver-etot-ryzen-5-7640hs.html"
   },
   "benchConfig": {
    "sn_light": "Ryzen 5 7640HS · 16 GB DDR5 SO-DIMM",
    "cb23": "Ryzen 5 7640HS · 16 GB DDR5 SO-DIMM",
-   "pcmark10": "Ryzen 5 7640HS · 16 GB DDR5 SO-DIMM"
+   "pcmark10": "Ryzen 5 7640HS · 16 GB DDR5 SO-DIMM",
+   "pm_total": "AMD Ryzen 5 7640HS · PerformanceTest 11",
+   "cb23_s": "AMD Ryzen 5 7640HS"
   },
   "brandId": "firebat"
  },
@@ -377,7 +447,35 @@
     "lang": "ru"
    }
   ],
-  "brandId": "ninkear"
+  "brandId": "ninkear",
+  "bench": {
+   "pm_total": 5921,
+   "pm_3d": 5129,
+   "cb23": 14292,
+   "cb23_s": 1575,
+   "pcmark10": 5471
+  },
+  "benchUrl": {
+   "pm_total": "https://www.ixbt.com/live/platform/mini-pk-ninkear-m8-pochti-igrovaya-konsol-na-baze-ryzen-7-i-radeon-780m.html",
+   "pm_3d": "https://www.ixbt.com/live/platform/mini-pk-ninkear-m8-pochti-igrovaya-konsol-na-baze-ryzen-7-i-radeon-780m.html",
+   "cb23": "https://www.ixbt.com/live/platform/mini-pk-ninkear-m8-pochti-igrovaya-konsol-na-baze-ryzen-7-i-radeon-780m.html",
+   "cb23_s": "https://www.ixbt.com/live/platform/mini-pk-ninkear-m8-pochti-igrovaya-konsol-na-baze-ryzen-7-i-radeon-780m.html",
+   "pcmark10": "https://www.ixbt.com/live/platform/mini-pk-ninkear-m8-pochti-igrovaya-konsol-na-baze-ryzen-7-i-radeon-780m.html"
+  },
+  "benchSrc": {
+   "pm_total": "ext",
+   "pm_3d": "ext",
+   "cb23": "ext",
+   "cb23_s": "ext",
+   "pcmark10": "ext"
+  },
+  "benchConfig": {
+   "pm_total": "AMD Ryzen 7 8745HS · PerformanceTest 11",
+   "pm_3d": "AMD Ryzen 7 8745HS · PerformanceTest 11",
+   "cb23": "AMD Ryzen 7 8745HS",
+   "cb23_s": "AMD Ryzen 7 8745HS",
+   "pcmark10": "AMD Ryzen 7 8745HS"
+  }
  },
  {
   "slug": "ninkear-mbox-8-pro",
@@ -438,7 +536,19 @@
     "lang": "ru"
    }
   ],
-  "brandId": "ninkear"
+  "brandId": "ninkear",
+  "bench": {
+   "pcmark10": 5696
+  },
+  "benchUrl": {
+   "pcmark10": "https://www.ixbt.com/live/platform/obzor-ninkear-mbox-6-chto-skryvaet-mini-pk-s-ryzen-5-6600h-vnutri-proverim-vse-ot-testov-v-tankah-do-zamerov-ssd-i-razborki-korpusa.html"
+  },
+  "benchSrc": {
+   "pcmark10": "ext"
+  },
+  "benchConfig": {
+   "pcmark10": "AMD Ryzen 5 6600H"
+  }
  },
  {
   "slug": "ninkear-mbox-11",
@@ -466,7 +576,19 @@
     "lang": "ru"
    }
   ],
-  "brandId": "ninkear"
+  "brandId": "ninkear",
+  "bench": {
+   "pcmark10": 3224
+  },
+  "benchUrl": {
+   "pcmark10": "https://www.ixbt.com/live/platform/oni-evolyucioniruyut-obzor-mini-pk-ninkear-mbox-11-na-intel-n150.html"
+  },
+  "benchSrc": {
+   "pcmark10": "ext"
+  },
+  "benchConfig": {
+   "pcmark10": "Intel Processor N150"
+  }
  },
  {
   "slug": "ninkear-n10",
@@ -527,7 +649,19 @@
     "lang": "ru"
    }
   ],
-  "brandId": "ninkear"
+  "brandId": "ninkear",
+  "bench": {
+   "pm_total": 1436.7
+  },
+  "benchUrl": {
+   "pm_total": "https://www.ixbt.com/live/platform/kompyuter-razmerom-menshe-telefona-mini-pk-ninkear-t9-plus.html"
+  },
+  "benchSrc": {
+   "pm_total": "ext"
+  },
+  "benchConfig": {
+   "pm_total": "Intel Processor N100"
+  }
  },
  {
   "slug": "ninkear-n4",
@@ -557,7 +691,19 @@
     "lang": "ru"
    }
   ],
-  "brandId": "ninkear"
+  "brandId": "ninkear",
+  "bench": {
+   "pm_total": 1930
+  },
+  "benchUrl": {
+   "pm_total": "https://www.ixbt.com/live/platform/kak-eto-sdelano-processor-ryzen-7-4800h-v-korpuse-mini-pk.html"
+  },
+  "benchSrc": {
+   "pm_total": "ext"
+  },
+  "benchConfig": {
+   "pm_total": "AMD Ryzen 5 4600H"
+  }
  },
  {
   "slug": "aoostar-wtr-max",
@@ -580,7 +726,7 @@
   "bays": 6,
   "ssd": 5,
   "lanPorts": 4,
-  "lanG": 10.0,
+  "lanG": 10,
   "usb4": true,
   "oculink": true,
   "sumRu": "В обзоре установлено 64 ГБ (2 × 32 ГБ). OCuLink не поддерживает горячую замену. В комплекте кабель HDMI, блок питания и руководство.",
@@ -616,7 +762,7 @@
   "bays": 5,
   "ssd": 3,
   "lanPorts": 2,
-  "lanG": 10.0,
+  "lanG": 10,
   "usb4": true,
   "oculink": true,
   "sumRu": "16 ГБ в готовой конфигурации производителя. Также доступна версия barebone.",
@@ -646,7 +792,7 @@
   "bays": 5,
   "ssd": 3,
   "lanPorts": 2,
-  "lanG": 10.0,
+  "lanG": 10,
   "usb4": true,
   "oculink": true,
   "sumRu": "16 ГБ в одной из комплектаций производителя. Поддерживает модули ECC. Производитель указывает до 50 TOPS для NPU.",
@@ -681,7 +827,7 @@
   "bays": 4,
   "ssd": 2,
   "lanPorts": 2,
-  "lanG": 10.0,
+  "lanG": 10,
   "specUrl": "https://ai.ugreen.com/products/ugreen-nasync-dxp4800-pro-4-bay-nas",
   "reviews": [
    {
@@ -743,7 +889,7 @@
   "storage": "2 × 2.5″/3.5″ SATA",
   "bays": 2,
   "lanPorts": 1,
-  "lanG": 1.0,
+  "lanG": 1,
   "sumRu": "4 ГБ встроенной памяти. Для ОС предусмотрено 32 ГБ eMMC.",
   "sumEn": "4 GB onboard memory and 32 GB eMMC system storage.",
   "specUrl": "https://ai.ugreen.com/products/ugreen-nasync-dh2300-nas-storage",
@@ -877,7 +1023,7 @@
   "bays": 4,
   "ssd": 2,
   "lanPorts": 3,
-  "lanG": 10.0,
+  "lanG": 10,
   "sumRu": "Корпус для стойки 1U. Два M.2 предназначены для SSD-кэша.",
   "sumEn": "1U rackmount enclosure. The two M.2 slots support SSD caching.",
   "specUrl": "https://techspecs.ui.com/unifi/integrations/unas-pro-4",
@@ -902,7 +1048,7 @@
   "bays": 2,
   "ssd": 4,
   "lanPorts": 1,
-  "lanG": 10.0,
+  "lanG": 10,
   "sumRu": "Распаянная память, 128 ГБ eMMC, лицензия Unraid Starter в комплекте.",
   "sumEn": "Soldered RAM, 128 GB eMMC and an included Unraid Starter license.",
   "specUrl": "https://store.lincplustech.com/products/lincstation-n2r-network-attached-storage",
@@ -927,7 +1073,7 @@
   "bays": 0,
   "ssd": 6,
   "lanPorts": 2,
-  "lanG": 5.0,
+  "lanG": 5,
   "sumRu": "Конфигурация Beelink EU с N150, 16 ГБ распаянной памяти и SSD 1 ТБ. У других версий ME mini отличаются процессор, память и сетевые порты.",
   "sumEn": "Beelink EU configuration with N150, 16 GB soldered RAM and a 1 TB SSD. Other ME mini variants use different CPUs, memory or Ethernet interfaces.",
   "specUrl": "https://eu.bee-link.com/products/beelink-me-mini-n150",
@@ -999,7 +1145,7 @@
   "bays": 4,
   "ssd": 3,
   "lanPorts": 2,
-  "lanG": 5.0,
+  "lanG": 5,
   "specUrl": "https://www.terra-master.com/products/f4-425-plus",
   "reviews": [
    {
@@ -1046,7 +1192,7 @@
   "bays": 6,
   "ssd": 2,
   "lanPorts": 2,
-  "lanG": 10.0,
+  "lanG": 10,
   "specUrl": "https://www.terra-master.com/products/f6-424-max",
   "brandId": "terramaster"
  },
@@ -1070,7 +1216,7 @@
   "bays": 0,
   "ssd": 8,
   "lanPorts": 1,
-  "lanG": 10.0,
+  "lanG": 10,
   "specUrl": "https://www.terra-master.com/products/f8-ssd-plus",
   "brandId": "terramaster"
  },
@@ -1093,7 +1239,7 @@
   "bays": 9,
   "ssd": 2,
   "lanPorts": 2,
-  "lanG": 10.0,
+  "lanG": 10,
   "specUrl": "https://www.terra-master.com/products/t9-500-pro",
   "reviews": [
    {
@@ -1155,7 +1301,7 @@
   "bays": 0,
   "ssd": 8,
   "lanPorts": 1,
-  "lanG": 10.0,
+  "lanG": 10,
   "specUrl": "https://www.terra-master.com/products/f8-ssd",
   "reviews": [
    {
