@@ -1,26 +1,42 @@
 [
  {
-  "slug": "ninkear",
-  "name": "Ninkear",
-  "country": "",
-  "site": "",
-  "descRu": "",
-  "descEn": ""
+  "name": "AOOSTAR",
+  "slug": "aoostar"
  },
  {
-  "slug": "firebat",
+  "name": "ASUSTOR",
+  "slug": "asustor"
+ },
+ {
+  "name": "Beelink",
+  "slug": "beelink"
+ },
+ {
   "name": "Firebat",
-  "country": "",
-  "site": "",
-  "descRu": "",
-  "descEn": ""
+  "slug": "firebat"
  },
  {
-  "slug": "demo-brand",
-  "name": "Demo Brand",
-  "country": "",
-  "site": "",
-  "descRu": "Демонстрационный производитель.",
-  "descEn": "Demo brand."
+  "name": "LincStation",
+  "slug": "lincstation"
+ },
+ {
+  "name": "Minisforum",
+  "slug": "minisforum"
+ },
+ {
+  "name": "Ninkear",
+  "slug": "ninkear"
+ },
+ {
+  "name": "TerraMaster",
+  "slug": "terramaster"
+ },
+ {
+  "name": "UGREEN",
+  "slug": "ugreen"
+ },
+ {
+  "name": "Ubiquiti",
+  "slug": "ubiquiti"
  }
 ]
