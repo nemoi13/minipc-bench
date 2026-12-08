@@ -37,8 +37,9 @@ const METRICS = crit.metrics; // единый список бенчмарков,
 const BRANDS = readJson('data/brands.json', []);
 let DEV = readJson('data/devices.json', []).map((r) => {
   const b = r.bench || {};
+  const brand = BRANDS.find(item => r.brandId ? item.slug === r.brandId : slugify(item.name) === slugify(r.brand));
   const d = {
-    slug: slugify(r.slug) || slugify(r.name), name: r.name, brand: r.brand || '', ff: ['nas', 'das'].includes(r.ff) ? r.ff : 'mini',
+    slug: slugify(r.slug) || slugify(r.name), name: r.name, brand: brand?.name || r.brand || '', brandId: brand?.slug || slugify(r.brand), ff: ['nas', 'das'].includes(r.ff) ? r.ff : 'mini',
     cpu: r.cpu || '', gpu: r.gpu || '', vendor: r.vendor || '', ram: num(r.ram), ramType: r.ramType || '', ramSoldered: tri(r.ramSoldered), ramMax: num(r.ramMax),
     ssd: num(r.ssd), storage: r.storage || '', ports: r.ports || '', ecc: tri(r.ecc), price: num(r.price), tdp: num(r.tdp), temp: num(r.temp), vram: num(r.vram), npu: num(r.npu),
     maxModel: r.maxModel || '', bays: num(r.bays), lan: r.lan || '', lanG: num(r.lanG), lanPorts: num(r.lanPorts), oculink: tri(r.oculink), usb4: tri(r.usb4),
@@ -111,7 +112,7 @@ DEV.forEach((d) => {
 const fitKeys = (d, strict) => crit.uses.filter((u) => (strict ? d.fit[u.key].st === 'yes' : d.fit[u.key].st !== 'no')).map((u) => u.key);
 const fitMark = { pass: '✓', fail: '✗', unk: '?' };
 
-const brandOf = (d) => BRANDS.find((b) => b.slug === slugify(d.brand)) || null;
+const brandOf = (d) => BRANDS.find((b) => b.slug === d.brandId) || null;
 
 /* ---------- словари ---------- */
 const PCL = { weak: ['Слабый', 'Entry'], mid: ['Средний', 'Mid'], strong: ['Мощный', 'Strong'], top: ['Топ', 'Top'] };
@@ -242,7 +243,7 @@ const jsonData = (id, obj) => `<script type="application/json" id="${id}">${JSON
 
 /* ---------- адреса ---------- */
 const PAGES = ['home', 'catalog', 'ai', 'nas', 'brands', 'method', 'about', 'contact', 'compare', 'advanced'];
-const dirOf = (lang, key, slug) => (key === 'home' ? lang : key === 'device' ? `${lang}/devices/${slug}` : key === 'brand' ? `${lang}/brands/${slug}` : key === 'use' ? `${lang}/for/${slug}` : `${lang}/${key}`);
+const dirOf = (lang, key, slug) => (key === 'home' ? lang : key === 'device' ? `${lang}/devices/${slug}` : key === 'brandCatalog' ? `${lang}/brands/${slug}/catalog` : key === 'brand' ? `${lang}/brands/${slug}` : key === 'use' ? `${lang}/for/${slug}` : `${lang}/${key}`);
 const relDir = (from, to) => { const r = path.posix.relative(from || '.', to || '.') || '.'; return (r.endsWith('/') ? r : r + '/'); };
 function ctxFor(lang, dir) {
   const tx = (ru, en) => (lang === 'ru' ? ru : en);
@@ -418,7 +419,7 @@ function pageDevice(c, d) {
   const art = d.image ? `<img src="${c.img(d.image)}" alt="${esc(d.name)}">` : pcArt(d);
   const desc = summary(d, c) || `${d.cpu}, ${d.ram || '?'} GB ${d.ramType || ''}, TDP ${d.tdp ?? '—'} W.`;
   const body = `<div class="wrap crumbs"><a href="${c.href('home')}">${tx('Главная', 'Home')}</a> / <a href="${c.href('catalog')}">${tx('Каталог', 'Catalog')}</a> / <span>${esc(d.name)}</span></div>
-<section class="devhero"><div class="wrap dev-grid"><div class="devart">${art}<span class="score big"><b>${dash(d.s.overall)}</b><small>${tx('общий балл', 'overall score')}</small></span></div><div class="devinfo"><div class="tags">${tagsHtml(d, c)}</div>${d.brand ? `<p class="brandline">${tx('Производитель', 'Brand')}: <a href="${c.href('brand', slugify(d.brand))}">${esc(d.brand)}</a></p>` : ''}<h1>${esc(d.name)}</h1><p class="lead">${esc(summary(d, c))}</p>${passport(d, c)}<div class="buyrow"><span class="price lg">${isNum(d.price) ? '$' + fmt(d.price, lang) : '—'}</span>${buyBtn(d, c, 'lg')}<a class="btn" href="${c.href('catalog')}?cmp=${d.slug}#compare">${tx('Сравнить', 'Compare')}</a></div>${d.demo ? `<p class="fine">${tx('Демонстрационные данные.', 'Demo data.')}</p>` : ''}</div></div></section>
+<section class="devhero"><div class="wrap dev-grid"><div class="devart">${art}<span class="score big"><b>${dash(d.s.overall)}</b><small>${tx('общий балл', 'overall score')}</small></span></div><div class="devinfo"><div class="tags">${tagsHtml(d, c)}</div>${d.brand ? `<p class="brandline">${tx('Производитель', 'Brand')}: <a href="${c.href('brand', d.brandId)}">${esc(d.brand)}</a></p>` : ''}<h1>${esc(d.name)}</h1><p class="lead">${esc(summary(d, c))}</p>${passport(d, c)}<div class="buyrow"><span class="price lg">${isNum(d.price) ? '$' + fmt(d.price, lang) : '—'}</span>${buyBtn(d, c, 'lg')}<a class="btn" href="${c.href('catalog')}?cmp=${d.slug}#compare">${tx('Сравнить', 'Compare')}</a></div>${d.demo ? `<p class="fine">${tx('Демонстрационные данные.', 'Demo data.')}</p>` : ''}</div></div></section>
 <section class="wrap sec"><div class="panel"><h3>${tx('Характеристики', 'Specifications')}</h3>${d.specUrl ? '<p><a href="'+esc(d.specUrl)+'">'+tx('Источник характеристик','Specification source')+'</a></p>' : ''}<div class="spec">${specs.map(([k, v]) => `<div><span>${k}</span><span>${esc(v)}</span></div>`).join('')}</div></div></section>
 <section class="wrap sec dev-cols"><div class="panel"><h3>${tx('Результаты тестов', 'Test results')}</h3><div class="mts">${mets || `<p>${tx('Замеров пока нет.', 'No measurements yet.')}</p>`}</div>${hasExt ? `<p class="fine">* ${tx('данные из внешнего источника', 'data from an external source')}</p>` : ''}</div><div class="panel"><h3>${tx('Баллы по категориям (0–100)', 'Category scores (0–100)')}</h3><div class="mts">${CATS.map(([k, ru, en]) => `<div class="mt"><span class="k wide">${tx(({ overall: 'Общий', ai: 'Локальный ИИ', gfx: 'Графика', cool: 'Холодность', eff: 'Эффективность', value: 'Цена за баллы', avail: 'Наличие' })[k], ({ overall: 'Overall', ai: 'Local AI', gfx: 'Graphics', cool: 'Coolness', eff: 'Efficiency', value: 'Value', avail: 'Availability' })[k])}</span><span class="bar"><i style="width:${d.s[k] === null ? 0 : Math.max(3, d.s[k])}%"></i></span><span class="vv">${dash(d.s[k])}</span></div>`).join('')}</div></div></section>
 
@@ -448,25 +449,30 @@ ${maybe.length ? `<section class="wrap sec">${head2(tx('Возможно под�
 /* ---------- производители ---------- */
 function allBrands() {
   const m = new Map(); BRANDS.forEach((b) => m.set(b.slug, { ...b }));
-  DEV.forEach((d) => { if (d.brand) { const sl = slugify(d.brand); if (sl && !m.has(sl)) m.set(sl, { slug: sl, name: d.brand }); } });
+  DEV.forEach((d) => { if (d.brand) { const sl = d.brandId; if (sl && !m.has(sl)) m.set(sl, { slug: sl, name: d.brand }); } });
   return [...m.values()];
 }
-const brandDevs = (b) => DEV.filter((d) => slugify(d.brand) === b.slug);
+const brandDevs = (b) => DEV.filter((d) => d.brandId === b.slug);
 function pageBrands(c) {
   const { tx, lang } = c;
-  const bs = allBrands().sort((a, b) => brandDevs(b).length - brandDevs(a).length);
-  const body = `${pagehead(tx('Производители', 'Brands'), tx('Кто делает мини-ПК', 'Who makes mini PCs'), tx('Производителей мини-ПК не так много. Здесь собрана информация о каждом: откуда компания, что выпускает и какие её модели есть в базе.', 'There are not that many mini PC makers. Here is what we know about each: where it is from, what it makes and which models are in the database.'))}
-<section class="wrap sec"><div class="tiles">${bs.map((b) => `<a class="tile" href="${c.href('brand', b.slug)}">${ic('box')}<b>${esc(b.name)}</b><span>${esc((lang === 'ru' ? b.descRu : b.descEn) || b.country || tx('Описание скоро', 'Description coming soon'))}</span><em>${brandDevs(b).length}</em></a>`).join('') || emptyBox(tx('Производителей пока нет.', 'No brands yet.'))}</div></section>`;
-  return { body, title: tx(`Производители мини-ПК | ${NAME}`, `Mini PC brands | ${NAME}`), desc: tx('Производители мини-ПК: кто они, что выпускают и какие их модели протестированы в базе.', 'Mini PC brands: who they are, what they make and which of their models are tested in the database.'), data: '' };
+  const bs = allBrands().sort((a, b) => a.name.localeCompare(b.name, 'en'));
+  const body = `${pagehead(tx('Производители', 'Brands'), tx('Производители мини-ПК и хранилищ', 'Mini PC and storage brands'), tx('Выберите бренд, чтобы узнать о производителе и открыть каталог его устройств.', 'Choose a brand to read its profile and explore its devices.'))}
+<section class="wrap sec"><div class="tiles">${bs.map((b) => `<a class="tile" href="${c.href('brand', b.slug)}">${ic('box')}<b>${esc(b.name)}</b><span>${esc((lang === 'ru' ? b.descRu : b.descEn) || b.country || tx('Описание скоро', 'Description coming soon'))}</span><em>${tx('В каталоге','In catalog')}: ${brandDevs(b).length}</em></a>`).join('') || emptyBox(tx('Производителей пока нет.', 'No brands yet.'))}</div></section>`;
+  return { body, title: tx(`Производители мини-ПК | ${NAME}`, `Mini PC brands | ${NAME}`), desc: tx('Производители мини-ПК: кто они, что выпускают и какие модели представлены в каталоге.', 'Mini PC brands: who they are, what they make and which devices are listed in the catalog.'), data: '' };
 }
 function pageBrand(c, b) {
   const { tx, lang } = c;
   const list = brandDevs(b), text = lang === 'ru' ? b.descRu : b.descEn;
-  const meta = [[tx('Страна', 'Country'), b.country], [tx('Основана', 'Founded'), b.founded], [tx('Сайт', 'Website'), safeUrl(b.site) ? `<a href="${esc(b.site)}" target="_blank" rel="noopener nofollow">${esc(b.site.replace(/^https?:\/\//, ''))}</a>` : '']].filter((x) => x[1]);
-  const body = `${pagehead(tx('Производитель', 'Brand'), esc(b.name), esc(text || tx('Описание производителя скоро появится.', 'A description of this brand is coming soon.')))}
-${meta.length ? `<section class="wrap sec"><div class="panel"><div class="spec">${meta.map(([k, v]) => `<div><span>${k}</span><span>${typeof v === 'string' && v.startsWith('<a') ? v : esc(v)}</span></div>`).join('')}</div></div></section>` : ''}
-<section class="wrap sec">${head2(tx('Модели в базе', 'Models in the database'))}${list.length ? `<div class="cards">${list.map((d) => card(d, c)).join('')}</div>` : emptyBox(tx('Моделей этого производителя пока нет.', 'No models from this brand yet.'))}</section>`;
-  return { body, title: tx(`${b.name}: производитель мини-ПК | ${NAME}`, `${b.name}: mini PC brand | ${NAME}`), desc: text || tx(`Мини-ПК ${b.name}: тесты и характеристики моделей в базе.`, `${b.name} mini PCs: tests and specs of models in the database.`), jsonld: [{ '@context': 'https://schema.org', '@type': 'Brand', name: b.name, ...(safeUrl(b.site) ? { url: b.site } : {}) }], data: '' };
+  const location = lang === 'ru' ? b.country : b.countryEn || b.country;
+  const facts = [[tx('Местоположение','Location'),location], [tx('Год основания','Founded'),b.founded]].filter(([,v])=>v);
+  const site = safeUrl(b.site);
+  const url = c.href('brandCatalog', b.slug);
+  const count = list.length;
+  const body = `${pagehead(tx('Производитель','Brand'), esc(b.name), esc(text || ''))}
+<section class="wrap sec"><div class="panel"><div class="spec">${facts.map(([k,v])=>`<div><span>${k}</span><span>${esc(v)}</span></div>`).join('')}${site ? `<div><span>${tx('Официальный сайт','Official website')}</span><a href="${esc(site)}">${esc(site.replace(/^https?:\/\//i,'').split('/')[0])}</a></div>` : ''}</div></div></section>
+<section class="wrap sec">${head2(tx('Устройства','Devices')+' '+esc(b.name)+' · '+count)}
+${count ? `<p><a class="btn pri" href="${url}">${tx('Открыть каталог','Browse catalog')} ${esc(b.name)}</a></p><div class="cards">${list.map(d=>card(d,c)).join('')}</div>` : emptyBox(tx('В каталог пока не добавлены модели этого бренда.','No devices from this brand have been added to the catalog yet.'))}</section>`;
+  return {body, title:tx(`${b.name} — о бренде и его устройствах | ${NAME}`,`${b.name} brand profile and devices | ${NAME}`), desc:text || b.name, jsonld:[{'@context':'https://schema.org','@type':'Brand',name:b.name,description:text || undefined,url:SITE_URL ? c.abs('brand',b.slug) : undefined,sameAs:site || undefined}], data:''};
 }
 
 /* ---------- запись файлов ---------- */
@@ -488,6 +494,13 @@ for (const lang of LANGS) {
   for (const b of allBrands()) {
     const dir = dirOf(lang, 'brand', b.slug), c = ctxFor(lang, dir), o = pageBrand(c, b);
     write(`${dir}/index.html`, layout(c, { ...o, key: 'brand', slug: b.slug })); urls.push(dir);
+    const models = brandDevs(b);
+    if (models.length) {
+      const sub = dirOf(lang,'brandCatalog',b.slug), sc = ctxFor(lang,sub);
+      const page = directory(sc, models, METRICS, 'catalog', b);
+      write(sub+'/index.html',layout(sc,{...page,key:'brandCatalog',slug:b.slug}));
+      urls.push(sub);
+    }
   }
   for (const d of DEV) {
     const dir = dirOf(lang, 'device', d.slug), c = ctxFor(lang, dir), o = pageDevice(c, d);

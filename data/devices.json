@@ -42,7 +42,8 @@
   "benchSrc": {},
   "lanPorts": 1,
   "ports": "2 × HDMI, DisplayPort, USB4, USB-A, 3.5 mm",
-  "specUrl": "https://ninkear.com/products/ninkear-l20-mini-pc"
+  "specUrl": "https://ninkear.com/products/ninkear-l20-mini-pc",
+  "brandId": "ninkear"
  },
  {
   "slug": "ninkear-m7",
@@ -81,7 +82,8 @@
   "benchSrc": {},
   "lanPorts": 1,
   "ports": "2 × HDMI, USB-C (DP), 4 × USB-A, 3.5 mm",
-  "specUrl": "https://www.ixbt.com/live/platform/obzor-mini-pk-ninkear-m7-zheleznoe-preimuschestvo.html"
+  "specUrl": "https://www.ixbt.com/live/platform/obzor-mini-pk-ninkear-m7-zheleznoe-preimuschestvo.html",
+  "brandId": "ninkear"
  },
  {
   "slug": "ninkear-mbox18",
@@ -130,7 +132,8 @@
   "benchSrc": {},
   "lanPorts": 1,
   "ports": "2 × HDMI 2.0, USB4, 3 × USB-A 3.2 Gen 2, USB-A 2.0, 3.5 mm",
-  "specUrl": "https://ninkear.com/products/ninkear-mbox18-mini-pc-intel%C2%AE-core%E2%84%A2-3-processor-304-compact-ultra-quiet"
+  "specUrl": "https://ninkear.com/products/ninkear-mbox18-mini-pc-intel%C2%AE-core%E2%84%A2-3-processor-304-compact-ultra-quiet",
+  "brandId": "ninkear"
  },
  {
   "slug": "ninkear-n10-pro",
@@ -157,7 +160,8 @@
     "url": "https://www.ixbt.com/live/platform/obzor-mini-pk-ninkear-n10-pro-oni-razognali-ego-v-4-raza-i-teper-on-stal-interesnee.html",
     "lang": "ru"
    }
-  ]
+  ],
+  "brandId": "ninkear"
  },
  {
   "slug": "firebat-f1-24gb",
@@ -200,7 +204,8 @@
   },
   "benchConfig": {
    "sn_light": "Ryzen 5 7640HS · 24 GB LPDDR5"
-  }
+  },
+  "brandId": "firebat"
  },
  {
   "slug": "firebat-r3",
@@ -241,7 +246,8 @@
   "lanPorts": 1,
   "ports": "HDMI 2.0, DisplayPort 1.4, USB-C, 6 × USB-A, 3.5 mm",
   "lanG": null,
-  "specUrl": "https://www.ixbt.com/live/platform/obzor-mini-pk-firebat-r3-ryzen-3-4300u-vmesto-n100-razbor-i-proverka-v-realnyh-zadachah.html"
+  "specUrl": "https://www.ixbt.com/live/platform/obzor-mini-pk-firebat-r3-ryzen-3-4300u-vmesto-n100-razbor-i-proverka-v-realnyh-zadachah.html",
+  "brandId": "firebat"
  },
  {
   "slug": "firebat-am02",
@@ -288,7 +294,8 @@
   "benchSrc": {},
   "lanPorts": 2,
   "ports": "HDMI 2.1, DisplayPort, USB-C (DP, PD), USB-A",
-  "specUrl": "https://www.ixbt.com/live/platform/obzor-mini-pk-firebat-am02-kogda-byudzhetno-ne-oznachaet-ploho.html"
+  "specUrl": "https://www.ixbt.com/live/platform/obzor-mini-pk-firebat-am02-kogda-byudzhetno-ne-oznachaet-ploho.html",
+  "brandId": "firebat"
  },
  {
   "slug": "firebat-f1-ig7f16n8",
@@ -339,7 +346,8 @@
    "sn_light": "Ryzen 5 7640HS · 16 GB DDR5 SO-DIMM",
    "cb23": "Ryzen 5 7640HS · 16 GB DDR5 SO-DIMM",
    "pcmark10": "Ryzen 5 7640HS · 16 GB DDR5 SO-DIMM"
-  }
+  },
+  "brandId": "firebat"
  },
  {
   "slug": "ninkear-m8",
@@ -368,7 +376,8 @@
     "url": "https://www.ixbt.com/live/platform/mini-pk-ninkear-m8-pochti-igrovaya-konsol-na-baze-ryzen-7-i-radeon-780m.html",
     "lang": "ru"
    }
-  ]
+  ],
+  "brandId": "ninkear"
  },
  {
   "slug": "ninkear-mbox-8-pro",
@@ -397,7 +406,8 @@
     "url": "https://www.ixbt.com/live/platform/mini-pk-ninkear-mbox-8pro-on-smozhet-zamenit-igrovuyu-konsol.html",
     "lang": "ru"
    }
-  ]
+  ],
+  "brandId": "ninkear"
  },
  {
   "slug": "ninkear-mbox-6",
@@ -427,7 +437,8 @@
     "url": "https://www.ixbt.com/live/platform/modulnyy-minipk-ninkear-mbox-6-takoy-format-kompyuterov-vy-esche-ne-videli.html",
     "lang": "ru"
    }
-  ]
+  ],
+  "brandId": "ninkear"
  },
  {
   "slug": "ninkear-mbox-11",
@@ -454,7 +465,8 @@
     "url": "https://www.ixbt.com/live/platform/oni-evolyucioniruyut-obzor-mini-pk-ninkear-mbox-11-na-intel-n150.html",
     "lang": "ru"
    }
-  ]
+  ],
+  "brandId": "ninkear"
  },
  {
   "slug": "ninkear-n10",
@@ -484,7 +496,8 @@
     "url": "https://www.ixbt.com/live/platform/obzor-mini-pk-ninkear-n10-kuda-dvigaetsya-minipkstroenie.html",
     "lang": "ru"
    }
-  ]
+  ],
+  "brandId": "ninkear"
  },
  {
   "slug": "ninkear-t9-plus",
@@ -513,7 +526,8 @@
     "url": "https://www.ixbt.com/live/platform/kompyuter-razmerom-menshe-telefona-mini-pk-ninkear-t9-plus.html",
     "lang": "ru"
    }
-  ]
+  ],
+  "brandId": "ninkear"
  },
  {
   "slug": "ninkear-n4",
@@ -542,7 +556,8 @@
     "url": "https://www.ixbt.com/live/platform/kak-eto-sdelano-processor-ryzen-7-4800h-v-korpuse-mini-pk.html",
     "lang": "ru"
    }
-  ]
+  ],
+  "brandId": "ninkear"
  },
  {
   "slug": "aoostar-wtr-max",
@@ -577,7 +592,8 @@
     "url": "https://habr.com/ru/articles/958156/",
     "lang": "ru"
    }
-  ]
+  ],
+  "brandId": "aoostar"
  },
  {
   "slug": "minisforum-n5",
@@ -605,7 +621,8 @@
   "oculink": true,
   "sumRu": "16 ГБ в готовой конфигурации производителя. Также доступна версия barebone.",
   "sumEn": "16 GB manufacturer configuration. A barebones option is also offered.",
-  "specUrl": "https://www.minisforum.com/products/n5"
+  "specUrl": "https://www.minisforum.com/products/n5",
+  "brandId": "minisforum"
  },
  {
   "slug": "minisforum-n5-pro",
@@ -641,7 +658,8 @@
     "url": "https://nascompares.com/2025/07/03/minisforum-n5-pro-nas-review/",
     "lang": "en"
    }
-  ]
+  ],
+  "brandId": "minisforum"
  },
  {
   "slug": "ugreen-dxp4800-pro",
@@ -671,7 +689,8 @@
     "url": "https://nascompares.com/review/ugreen-dxp4800-pro-nas-review/",
     "lang": "en"
    }
-  ]
+  ],
+  "brandId": "ugreen"
  },
  {
   "slug": "ugreen-dh4300-plus",
@@ -702,7 +721,8 @@
     "url": "https://nascompares.com/2025/07/30/ugreen-dh4300-plus-nas-review/",
     "lang": "en"
    }
-  ]
+  ],
+  "brandId": "ugreen"
  },
  {
   "slug": "ugreen-dh2300",
@@ -733,7 +753,8 @@
     "url": "https://nascompares.com/review/ugreen-dh2300-nas-review/",
     "lang": "en"
    }
-  ]
+  ],
+  "brandId": "ugreen"
  },
  {
   "slug": "qiyun-feiniu-6-bay",
@@ -770,7 +791,8 @@
   "lanG": 2.5,
   "sumRu": "Параметры версии 2.5GbE из магазина LincPlus. Распаянная память, 64 ГБ eMMC для LincOS.",
   "sumEn": "LincPlus 2.5GbE configuration. Soldered RAM and 64 GB eMMC for LincOS.",
-  "specUrl": "https://store.lincplustech.com/en-de/products/lincstation-e1-network-attached-storage"
+  "specUrl": "https://store.lincplustech.com/en-de/products/lincstation-e1-network-attached-storage",
+  "brandId": "lincstation"
  },
  {
   "slug": "unifi-unas-2",
@@ -789,7 +811,8 @@
   "lanG": 2.5,
   "sumRu": "Настольный NAS с питанием PoE++ и внешним портом USB-C 5 Гбит/с.",
   "sumEn": "Desktop NAS with PoE++ power and an external 5 Gbps USB-C port.",
-  "specUrl": "https://techspecs.ui.com/unifi/integrations/unas-2"
+  "specUrl": "https://techspecs.ui.com/unifi/integrations/unas-2",
+  "brandId": "ubiquiti"
  },
  {
   "slug": "asustor-drivestor-2-gen2-as1202t",
@@ -811,7 +834,8 @@
   "lanG": 2.5,
   "sumRu": "Оперативная память распаяна. 8 ГБ eMMC, три порта USB-A 5 Гбит/с.",
   "sumEn": "Fixed RAM. 8 GB eMMC and three 5 Gbps USB-A ports.",
-  "specUrl": "https://www.asustor.com/en/product/spec?p_id=97"
+  "specUrl": "https://www.asustor.com/en/product/spec?p_id=97",
+  "brandId": "asustor"
  },
  {
   "slug": "lincstation-n1",
@@ -835,7 +859,8 @@
   "lanG": 2.5,
   "sumRu": "Распаянная память и 128 ГБ eMMC. SATA-отсеки рассчитаны на накопители толщиной до 9,5 мм.",
   "sumEn": "Soldered RAM and 128 GB eMMC. SATA bays take drives up to 9.5 mm thick.",
-  "specUrl": "https://www.lincplustech.com/products/lincstation-n1-network-attached-storage"
+  "specUrl": "https://www.lincplustech.com/products/lincstation-n1-network-attached-storage",
+  "brandId": "lincstation"
  },
  {
   "slug": "unifi-unas-pro-4",
@@ -855,7 +880,8 @@
   "lanG": 10.0,
   "sumRu": "Корпус для стойки 1U. Два M.2 предназначены для SSD-кэша.",
   "sumEn": "1U rackmount enclosure. The two M.2 slots support SSD caching.",
-  "specUrl": "https://techspecs.ui.com/unifi/integrations/unas-pro-4"
+  "specUrl": "https://techspecs.ui.com/unifi/integrations/unas-pro-4",
+  "brandId": "ubiquiti"
  },
  {
   "slug": "lincstation-n2r",
@@ -879,7 +905,8 @@
   "lanG": 10.0,
   "sumRu": "Распаянная память, 128 ГБ eMMC, лицензия Unraid Starter в комплекте.",
   "sumEn": "Soldered RAM, 128 GB eMMC and an included Unraid Starter license.",
-  "specUrl": "https://store.lincplustech.com/products/lincstation-n2r-network-attached-storage"
+  "specUrl": "https://store.lincplustech.com/products/lincstation-n2r-network-attached-storage",
+  "brandId": "lincstation"
  },
  {
   "slug": "beelink-me-mini",
@@ -903,7 +930,8 @@
   "lanG": 5.0,
   "sumRu": "Конфигурация Beelink EU с N150, 16 ГБ распаянной памяти и SSD 1 ТБ. У других версий ME mini отличаются процессор, память и сетевые порты.",
   "sumEn": "Beelink EU configuration with N150, 16 GB soldered RAM and a 1 TB SSD. Other ME mini variants use different CPUs, memory or Ethernet interfaces.",
-  "specUrl": "https://eu.bee-link.com/products/beelink-me-mini-n150"
+  "specUrl": "https://eu.bee-link.com/products/beelink-me-mini-n150",
+  "brandId": "beelink"
  },
  {
   "slug": "terramaster-f2-425",
@@ -925,7 +953,8 @@
   "bays": 2,
   "lanPorts": 1,
   "lanG": 2.5,
-  "specUrl": "https://www.terra-master.com/products/f2-425"
+  "specUrl": "https://www.terra-master.com/products/f2-425",
+  "brandId": "terramaster"
  },
  {
   "slug": "terramaster-f4-425",
@@ -947,7 +976,8 @@
   "bays": 4,
   "lanPorts": 1,
   "lanG": 2.5,
-  "specUrl": "https://www.terra-master.com/products/f4-425"
+  "specUrl": "https://www.terra-master.com/products/f4-425",
+  "brandId": "terramaster"
  },
  {
   "slug": "terramaster-f4-425-plus",
@@ -977,7 +1007,8 @@
     "url": "https://www.ixbt.com/live/nw/obzor-nas-terramaster-f4-425-plus-kak-postroit-domashniy-homelab-i-chto-dlya-etogo-nuzhno.html",
     "lang": "ru"
    }
-  ]
+  ],
+  "brandId": "terramaster"
  },
  {
   "slug": "terramaster-d4-ssd",
@@ -993,7 +1024,8 @@
   "usb4": true,
   "sumRu": "Внешний корпус для четырёх NVMe SSD с подключением к компьютеру по USB4 (40 Гбит/с).",
   "sumEn": "External enclosure for four NVMe SSDs. Connects to a computer over USB4 at up to 40 Gbit/s.",
-  "specUrl": "https://www.terra-master.com/products/d4-ssd"
+  "specUrl": "https://www.terra-master.com/products/d4-ssd",
+  "brandId": "terramaster"
  },
  {
   "slug": "terramaster-f6-424-max",
@@ -1015,7 +1047,8 @@
   "ssd": 2,
   "lanPorts": 2,
   "lanG": 10.0,
-  "specUrl": "https://www.terra-master.com/products/f6-424-max"
+  "specUrl": "https://www.terra-master.com/products/f6-424-max",
+  "brandId": "terramaster"
  },
  {
   "slug": "terramaster-f8-ssd-plus",
@@ -1038,7 +1071,8 @@
   "ssd": 8,
   "lanPorts": 1,
   "lanG": 10.0,
-  "specUrl": "https://www.terra-master.com/products/f8-ssd-plus"
+  "specUrl": "https://www.terra-master.com/products/f8-ssd-plus",
+  "brandId": "terramaster"
  },
  {
   "slug": "terramaster-t9-500-pro",
@@ -1067,7 +1101,8 @@
     "url": "https://nascompares.com/review/terramaster-t9-500-pro-nas-review-should-you-buy/",
     "lang": "en"
    }
-  ]
+  ],
+  "brandId": "terramaster"
  },
  {
   "slug": "terramaster-f4-424",
@@ -1097,7 +1132,8 @@
     "url": "https://www.ixbt.com/live/nw/obzor-nas-terramaster-f4-424-lichnoe-oblako-dlya-bekapov-na-moey-obuvnoy-polke.html",
     "lang": "ru"
    }
-  ]
+  ],
+  "brandId": "terramaster"
  },
  {
   "slug": "terramaster-f8-ssd",
@@ -1127,7 +1163,8 @@
     "url": "https://www.ixbt.com/live/nw/tri-mesyaca-s-nas-terramaster-f8-ssd-moi-vpechatleniya.html",
     "lang": "ru"
    }
-  ]
+  ],
+  "brandId": "terramaster"
  },
  {
   "slug": "aoostar-wtr-pro-n100",
@@ -1146,7 +1183,8 @@
   "ssd": 1,
   "lanPorts": 2,
   "lanG": 2.5,
-  "specUrl": "https://kuibu.net/aoostar/wtr-pro-n100/"
+  "specUrl": "https://kuibu.net/aoostar/wtr-pro-n100/",
+  "brandId": "aoostar"
  },
  {
   "slug": "aoostar-wtr-pro-n150",
@@ -1166,7 +1204,8 @@
   "ssd": 1,
   "lanPorts": 2,
   "lanG": 2.5,
-  "specUrl": "https://www.techpowerup.com/333169/aoostar-wtr-pro-nas-updated-with-intel-n150-twin-lake-cpu"
+  "specUrl": "https://www.techpowerup.com/333169/aoostar-wtr-pro-nas-updated-with-intel-n150-twin-lake-cpu",
+  "brandId": "aoostar"
  },
  {
   "slug": "aoostar-wtr-pro-5825u",
@@ -1186,6 +1225,7 @@
   "ssd": 2,
   "lanPorts": 2,
   "lanG": 2.5,
-  "specUrl": "https://aoostar.com/products/aoostar-wtr-pro-4-bay-90t-storage-amd-ryzen-7-5825u-nas-mini-pc-support-2-5-3-5-hdd-%E5%A4%8D%E5%88%B6"
+  "specUrl": "https://aoostar.com/products/aoostar-wtr-pro-4-bay-90t-storage-amd-ryzen-7-5825u-nas-mini-pc-support-2-5-3-5-hdd-%E5%A4%8D%E5%88%B6",
+  "brandId": "aoostar"
  }
 ]

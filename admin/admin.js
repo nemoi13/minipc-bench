@@ -49,11 +49,15 @@
     });
   }
   async function publish() {
-    if (S.cur) { status('Сначала нажмите «Сохранить в список».', 'err'); return; }
+    if (S.cur || S.curBrand!==-1) { status('Сначала нажмите «Сохранить в список».', 'err'); return; }
     if (!S.dirty) { status('Список уже сохранён. Добавьте или отредактируйте модель.'); return; }
     if (!hasCfg()) {
-      download('devices.json', JSON.stringify(S.dev,null,1));
-      status('Скачан devices.json. Загрузите его в data/ на GitHub. Фото при экспорте добавляются отдельно.', 'ok');
+      const names=[];
+      for(const [name, data] of [['brands.json',S.brands],['devices.json',S.dev]]){
+        if(JSON.stringify(data)===S.initial[name])continue;
+        download(name, JSON.stringify(data,null,1)); names.push(name);
+      }
+      status('Файлы для каталога data/ на GitHub: '+names.join(', '), 'ok');
       return;
     }
     const button = $('#publish');
@@ -128,7 +132,7 @@
   function triSel(k, v) { return '<div class="fld"><label>' + TRI.filter(function (x) { return x[0] === k; })[0][1] + '</label><select data-tri="' + k + '"><option value="">не знаю</option><option value="true"' + (v === true ? ' selected' : '') + '>да</option><option value="false"' + (v === false ? ' selected' : '') + '>нет</option></select></div>'; }
   function viewForm(v) {
     var d = S.cur, h = '<h2>' + (S.curIdx < 0 ? 'Новое устройство' : esc(d.name)) + '</h2>';
-    h += '<fieldset><legend>Основное</legend><div class="grid"><div class="fld"><label>Название</label><input data-k="name" value="' + esc(d.name) + '"></div><div class="fld"><label>Производитель</label><input data-k="brand" list="bl" value="' + esc(d.brand) + '"><datalist id="bl">' + S.brands.map(function (b) { return '<option value="' + esc(b.name) + '">'; }).join('') + '</datalist></div><div class="fld"><label>Адрес страницы (латиницей)</label><input data-k="slug" value="' + esc(d.slug) + '" placeholder="создастся из названия"></div><div class="fld"><label>Тип</label><select data-k="ff"><option value="mini"' + (d.ff === 'mini' ? ' selected' : '') + '>Мини-ПК</option><option value="nas"' + (d.ff === 'nas' ? ' selected' : '') + '>NAS</option><option value="das"' + (d.ff === 'das' ? ' selected' : '') + '>DAS (внешнее хранилище)</option></select></div><div class="fld"><label>Наличие</label><select data-k="avail">' + [['', 'не знаю'], ['instock', 'в наличии'], ['limited', 'ограниченно'], ['out', 'нет']].map(function (o) { return '<option value="' + o[0] + '"' + ((d.avail || '') === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></div><div class="fld"><label>Статус</label><select data-k="status"><option value="published"' + (d.status !== 'draft' ? ' selected' : '') + '>опубликовано</option><option value="draft"' + (d.status === 'draft' ? ' selected' : '') + '>черновик</option></select></div></div><label class="cmpl"><input type="checkbox" data-k="demo"' + (d.demo ? ' checked' : '') + '> демонстрационные данные</label></fieldset>';
+    h += '<fieldset><legend>Основное</legend><div class="grid"><div class="fld"><label>Название</label><input data-k="name" value="' + esc(d.name) + '"></div><div class="fld"><label>Производитель</label><select data-k="brandId"><option value="">Выберите бренд</option>' + S.brands.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(b=>'<option value="'+esc(b.slug)+'"'+(ownerOf(d)===b.slug?' selected':'')+'>'+esc(b.name)+'</option>').join('') + '</select></div><div class="fld"><label>Адрес страницы (латиницей)</label><input data-k="slug" value="' + esc(d.slug) + '" placeholder="создастся из названия"></div><div class="fld"><label>Тип</label><select data-k="ff"><option value="mini"' + (d.ff === 'mini' ? ' selected' : '') + '>Мини-ПК</option><option value="nas"' + (d.ff === 'nas' ? ' selected' : '') + '>NAS</option><option value="das"' + (d.ff === 'das' ? ' selected' : '') + '>DAS (внешнее хранилище)</option></select></div><div class="fld"><label>Наличие</label><select data-k="avail">' + [['', 'не знаю'], ['instock', 'в наличии'], ['limited', 'ограниченно'], ['out', 'нет']].map(function (o) { return '<option value="' + o[0] + '"' + ((d.avail || '') === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></div><div class="fld"><label>Статус</label><select data-k="status"><option value="published"' + (d.status !== 'draft' ? ' selected' : '') + '>опубликовано</option><option value="draft"' + (d.status === 'draft' ? ' selected' : '') + '>черновик</option></select></div></div><label class="cmpl"><input type="checkbox" data-k="demo"' + (d.demo ? ' checked' : '') + '> демонстрационные данные</label></fieldset>';
     h += '<fieldset><legend>Характеристики (паспорт)</legend><div class="grid">' + TXT.map(function (x) { return '<div class="fld"><label>' + x[1] + '</label><input data-k="' + x[0] + '" value="' + esc(d[x[0]]) + '"></div>'; }).join('') + NUM.map(function (x) { return '<div class="fld"><label>' + x[1] + '</label><input data-n="' + x[0] + '" inputmode="decimal" value="' + esc(d[x[0]]) + '"></div>'; }).join('') + TRI.map(function (x) { return triSel(x[0], d[x[0]]); }).join('') + '</div></fieldset>';
     h += '<fieldset><legend>Подходит для (ручная отметка поверх правил сайта)</legend><div class="uses">' + S.crit.uses.map(function (u) { return '<label class="cmpl"><input type="checkbox" data-use="' + u.key + '"' + (d.uses.indexOf(u.key) >= 0 ? ' checked' : '') + '> ' + esc(u.ru) + '</label>'; }).join('') + '</div></fieldset>';
     h += '<fieldset><legend>Бенчмарки (пустое поле просто пропускается)</legend><div class="fld"><label>Быстрый ввод: строки вида pm_cpu=10800 или pm_total 2595</label><textarea id="quick" rows="3" placeholder="pm_total=2595.7&#10;sn_light=550&#10;llm=24"></textarea></div><button type="button" class="btn sm" id="quickgo">Разобрать</button><div style="height:12px"></div>' + S.crit.metrics.map(function (m) {
@@ -163,7 +167,7 @@
         catch { status('Проверьте ссылку на характеристики или тест (https:// или http://).', 'err'); return; }
       }
       if (S.curIdx < 0) S.dev.push(d2); else S.dev[S.curIdx] = d2;
-      if (d2.brand && !S.brands.some(function (b) { return slugify(b.name) === slugify(d2.brand); })) S.brands.push({ slug: slugify(d2.brand), name: d2.brand, country: '', site: '', descRu: '', descEn: '' });
+      bindBrand(d2,S.brands.find(b=>b.slug===d2.brandId));
       S.dirty = true; S.cur = null; status('Сохранено в списке. Нажмите «Опубликовать на сайт», чтобы отправить на сайт.', 'ok'); view();
     };
   }
@@ -182,19 +186,64 @@
     d.reviews = $$('[data-rt]', v).map(function (e) { var i = e.getAttribute('data-rt'); return { title: e.value.trim(), url: $('[data-ru="' + i + '"]', v).value.trim(), lang: 'ru' }; }).filter(function (r) { return r.url; });
     if (!d.avail) delete d.avail;
   }
-  function viewBrands(v) {
-    var h = '<div class="row"><h2 style="flex:1">Производители (' + S.brands.length + ')</h2><button class="btn pri" id="addb" type="button">Добавить</button></div>';
-    h += S.brands.map(function (b, i) { return '<fieldset data-bi="' + i + '"><legend>' + esc(b.name) + '</legend><div class="grid"><div class="fld"><label>Название</label><input data-bf="name" value="' + esc(b.name) + '"></div><div class="fld"><label>Страна</label><input data-bf="country" value="' + esc(b.country) + '"></div><div class="fld"><label>Год основания</label><input data-bf="founded" value="' + esc(b.founded) + '"></div><div class="fld"><label>Сайт</label><input data-bf="site" value="' + esc(b.site) + '" placeholder="https://"></div></div><div class="grid"><div class="fld"><label>О производителе (RU)</label><textarea data-bf="descRu" rows="4">' + esc(b.descRu) + '</textarea></div><div class="fld"><label>About the brand (EN)</label><textarea data-bf="descEn" rows="4">' + esc(b.descEn) + '</textarea></div></div><button class="btn sm" data-bdel="' + i + '" type="button">Удалить</button></fieldset>'; }).join('');
-    h += '<div class="bar2"><button class="btn pri" id="bsave" type="button">Сохранить в список</button></div>';
-    v.innerHTML = h;
-    $('#addb').onclick = function () { bsync(); S.brands.push({ slug: '', name: 'Новый производитель' }); view(); };
-    $$('[data-bdel]', v).forEach(function (b) { b.onclick = function () { bsync(); S.brands.splice(+b.getAttribute('data-bdel'), 1); S.dirty = true; view(); }; });
-    $('#bsave').onclick = function () { bsync(); S.dirty = true; status('Сохранено в списке. Нажмите «Опубликовать на сайт».', 'ok'); view(); };
+  function ownerOf(device) {
+    return device.brandId || slugify(device.brand);
   }
-  function bsync() { $$('[data-bi]').forEach(function (f) { var b = S.brands[+f.getAttribute('data-bi')]; $$('[data-bf]', f).forEach(function (e) { b[e.getAttribute('data-bf')] = e.value.trim(); }); b.slug = slugify(b.name); }); }
+  function bindBrand(device, brand) {
+    device.brandId = brand ? brand.slug : '';
+    device.brand = brand ? brand.name : '';
+  }
+  function viewBrands(v) {
+    if (S.curBrand !== -1) return brandForm(v);
+    const sorted = S.brands.map((b,i)=>({b,i})).sort((a,b)=>a.b.name.localeCompare(b.b.name));
+    v.innerHTML = '<div class="row"><h2 style="flex:1">Производители ('+sorted.length+')</h2><button class="btn pri" id="addb">Добавить бренд</button></div><div class="tw"><table><thead><tr><th>Бренд</th><th>Устройств в редакторе</th><th></th></tr></thead><tbody>'+
+      sorted.map(({b,i})=>'<tr><td>'+esc(b.name)+'</td><td>'+S.dev.filter(d=>ownerOf(d)===b.slug).length+'</td><td><button class="btn sm" data-edit-brand="'+i+'">Править</button></td></tr>').join('')+'</tbody></table></div>';
+    $('#addb').onclick=()=>{S.curBrand=S.brands.length;view();};
+    $$('[data-edit-brand]',v).forEach(el=>el.onclick=()=>{S.curBrand=Number(el.dataset.editBrand);view();});
+  }
+  function brandForm(v) {
+    const index=S.curBrand, prior=S.brands[index], b=prior || {};
+    const fields=[['name','Название'],['country','Местоположение (RU)'],['countryEn','Location (EN)'],['founded','Год основания'],['site','Официальный сайт']];
+    v.innerHTML='<h2>'+esc(b.name || 'Новый производитель')+'</h2><form id="brand-form"><div class="grid">'+
+      fields.map(([k,label])=>'<label class="fld">'+label+'<input name="'+k+'" '+(k==='name'?'required':k==='site'?'type="url"':'')+' value="'+esc(b[k])+'"></label>').join('')+
+      ['Ru','En'].map(k=>'<label class="fld">Описание ('+k.toUpperCase()+')<textarea name="desc'+k+'" rows="4">'+esc(b['desc'+k])+'</textarea></label>').join('')+
+      '</div><fieldset><legend>Устройства бренда</legend><p>'+esc(S.dev.filter(d=>prior && ownerOf(d)===b.slug).map(d=>d.name).join(', ') || 'Пока нет привязанных устройств.')+'</p><label class="fld">Привязать устройство из каталога<select name="attach"><option value="">Выберите модель</option>'+
+      S.dev.filter(d=>!prior || ownerOf(d)!==b.slug).map(d=>'<option value="'+esc(d.slug)+'">'+esc(d.name)+(d.brand?' · '+esc(d.brand):'')+'</option>').join('')+
+      '</select></label></fieldset><div class="bar2"><button class="btn pri" type="submit">Сохранить в список</button><button type="button" class="btn" id="bcancel">Отмена</button></div></form>'+
+      (prior?'<button class="btn" id="bnewdevice">Добавить новую модель '+esc(b.name)+'</button> <button class="btn" id="bdel">Удалить бренд</button>':'');
+    $('#bcancel').onclick=()=>{S.curBrand=-1;view();};
+    $('#brand-form').onsubmit=e=>{
+      e.preventDefault();
+      const f=new FormData(e.target), record={...b};
+      for(const key of ['name','country','countryEn','founded','site','descRu','descEn'])record[key]=f.get(key).trim();
+      record.slug=b.slug || slugify(record.name);
+      if(!record.name || !record.slug || S.brands.some((other,i)=>i!==index && (other.slug===record.slug || other.name.toLowerCase()===record.name.toLowerCase()))){
+        status('Введите уникальное название бренда. Для адреса нового бренда нужны латинские буквы или цифры.','err');return;
+      }
+      if(record.site && !/^https?:\/\//i.test(record.site)){status('Укажите адрес сайта с https:// или http://.','err');return;}
+      const attach=f.get('attach');
+      S.brands[index]=record;
+      S.dev.filter(d=>(b.slug && ownerOf(d)===b.slug) || d.slug===attach).forEach(d=>bindBrand(d,record));
+      S.dirty=true;S.curBrand=-1;view();status('Бренд сохранён в списке. Для обновления сайта нажмите «Опубликовать на сайт».','ok');
+    };
+    if(!prior)return;
+    $('#bnewdevice').onclick=()=>{
+      if([...new FormData($('#brand-form')).entries()].some(([k,v])=>v!==(b[k] || ''))){status('Сначала сохраните изменения бренда.','err');return;}
+      S.nextDeviceBrand=b;location.hash='#devices';
+    };
+    $('#bdel').onclick=()=>{
+      if(S.dev.some(d=>ownerOf(d)===b.slug)){status('Сначала перенесите устройства в другой бренд.','err');return;}
+      if(confirm('Удалить бренд '+b.name+' из списка?')){S.brands.splice(index,1);S.curBrand=-1;S.dirty=true;view();}
+    };
+  }
 
   $('#publish').onclick = publish;
-  window.addEventListener('hashchange', function () { S.cur = null; view(); });
+  window.addEventListener('hashchange', function () { S.cur = null; S.curBrand=-1;
+    if(S.nextDeviceBrand && location.hash==='#devices'){
+      S.cur={status:'published',ff:'mini',uses:[],bench:{},benchSrc:{},reviews:[]};
+      bindBrand(S.cur,S.nextDeviceBrand);S.curIdx=-1;
+    }
+    S.nextDeviceBrand=null;view(); });
   window.addEventListener('beforeunload', function (e) { if (S.dirty) { e.preventDefault(); e.returnValue = ''; } });
   view();
   load().then(function () { status(hasCfg() ? '' : 'Токен не подключён: можно править и скачать файлы. Чтобы сайт обновлялся сам, откройте вкладку «Подключение».', hasCfg() ? '' : 'err'); view(); }).catch(function (e) { status('Не удалось загрузить данные: ' + e.message, 'err'); });

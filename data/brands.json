@@ -1,42 +1,137 @@
 [
  {
   "name": "AOOSTAR",
-  "slug": "aoostar"
+  "slug": "aoostar",
+  "country": "Шэньчжэнь, Китай",
+  "countryEn": "Shenzhen, China",
+  "site": "https://aoostar.com/pages/about-us",
+  "descRu": "AOOSTAR — бренд компании Tianbei Technology. Помимо мини-ПК для рабочего стола, компания выпускает многодисковые NAS серии WTR со сменными накопителями SATA и NVMe.",
+  "descEn": "AOOSTAR is a Tianbei Technology brand. Alongside desktop mini PCs, it makes WTR network storage systems with replaceable SATA and NVMe drives."
  },
  {
   "name": "ASUSTOR",
-  "slug": "asustor"
+  "slug": "asustor",
+  "country": "Тайбэй, Тайвань",
+  "countryEn": "Taipei, Taiwan",
+  "site": "https://www.asustor.com/about/about_asustor?lan=en",
+  "descRu": "ASUSTOR разрабатывает сетевые хранилища и операционную систему ADM для них. В домашней линейке Drivestor есть компактные NAS с отсеками для жёстких дисков.",
+  "descEn": "ASUSTOR develops network storage appliances and the ADM operating system that runs on them. Its Drivestor range includes compact home NAS units with hard drive bays."
  },
  {
   "name": "Beelink",
-  "slug": "beelink"
+  "slug": "beelink",
+  "country": "Шэньчжэнь, Китай",
+  "countryEn": "Shenzhen, China",
+  "site": "https://www.bee-link.com/pages/about-us",
+  "descRu": "Beelink выпускает компактные компьютеры на процессорах Intel и AMD. В линейке ME компания использует формат мини-ПК для сетевых хранилищ с несколькими SSD.",
+  "descEn": "Beelink makes compact computers based on Intel and AMD processors. Its ME range uses the mini PC form factor for network storage with multiple SSDs."
+ },
+ {
+  "name": "Blackview",
+  "slug": "blackview",
+  "country": "Шэньчжэнь, Китай",
+  "countryEn": "Shenzhen, China",
+  "site": "https://www.blackview.hk/about-blackview",
+  "descRu": "Blackview выпускает защищённые смартфоны, планшеты, ноутбуки и мини-ПК. Компактные настольные модели входят в серию MP.",
+  "descEn": "Blackview makes rugged smartphones, tablets, laptops and mini PCs. Its MP series includes compact desktop computers."
+ },
+ {
+  "name": "CHUWI",
+  "slug": "chuwi",
+  "country": "Шэньчжэнь, Китай",
+  "countryEn": "Shenzhen, China",
+  "site": "https://www.chuwi.com/us/about-us",
+  "descRu": "CHUWI разрабатывает ноутбуки, планшеты и компактные настольные компьютеры. Среди семейств мини-ПК — LarkBox, AuBox и UniBox.",
+  "descEn": "CHUWI develops laptops, tablets and compact desktop computers. Its mini PC families include LarkBox, AuBox and UniBox."
  },
  {
   "name": "Firebat",
-  "slug": "firebat"
+  "slug": "firebat",
+  "country": "Китай",
+  "countryEn": "China",
+  "site": "https://www.firebatpc.com/",
+  "descRu": "Firebat выпускает мини-ПК для дома и офиса. Даже внутри серии F1 встречаются разные платы и варианты памяти, поэтому для сравнения важна конкретная ревизия.",
+  "descEn": "Firebat makes mini PCs for home and office use. The F1 family includes different board and memory configurations, so the hardware revision matters when comparing models."
+ },
+ {
+  "name": "GEEKOM",
+  "slug": "geekom",
+  "country": "Шэньчжэнь и Тайвань",
+  "countryEn": "Shenzhen and Taiwan",
+  "site": "https://www.geekompc.com/About/",
+  "descRu": "GEEKOM специализируется на мини-ПК. У компании есть команда разработки на Тайване и техническая команда в Шэньчжэне. Серия A включает компактные настольные модели на AMD Ryzen.",
+  "descEn": "GEEKOM specializes in mini PCs, with a development team in Taiwan and a technical team in Shenzhen. Its A series includes compact desktops based on AMD Ryzen processors."
+ },
+ {
+  "name": "GMKtec",
+  "slug": "gmktec",
+  "country": "Шэньчжэнь, Китай",
+  "countryEn": "Shenzhen, China",
+  "site": "https://www.gmktec.com/pages/about-gmktec",
+  "descRu": "GMKtec разрабатывает компактные компьютеры семейства NucBox. В нём представлены как маломощные модели на Intel серии N, так и системы на мобильных процессорах AMD Ryzen.",
+  "descEn": "GMKtec develops the NucBox family of compact computers. The range includes low-power Intel N-series models and systems based on mobile AMD Ryzen processors."
+ },
+ {
+  "name": "iceBook",
+  "slug": "icebook",
+  "country": "",
+  "countryEn": "",
+  "site": "https://www.icebook.shop/about-icebook/",
+  "descRu": "iceBook выпускает ноутбуки и мини-ПК. В числе настольных моделей — MX10 на AMD Ryzen AI Max+ 395 с интегрированной графикой Radeon 8060S.",
+  "descEn": "iceBook makes laptops and mini PCs. Its desktop range includes the MX10, based on the AMD Ryzen AI Max+ 395 with integrated Radeon 8060S graphics."
  },
  {
   "name": "LincStation",
-  "slug": "lincstation"
+  "slug": "lincstation",
+  "country": "Шэньчжэнь, Китай",
+  "countryEn": "Shenzhen, China",
+  "site": "https://store.lincplustech.com/pages/choose-lincstation-nas",
+  "descRu": "LincStation — линейка сетевых хранилищ LincPlus. В моделях N1 и N2R сочетаются отсеки для 2,5-дюймовых SATA-накопителей и слоты M.2 для NVMe SSD.",
+  "descEn": "LincStation is the network storage range from LincPlus. Its N1 and N2R combine 2.5-inch SATA drive bays with M.2 slots for NVMe SSDs."
  },
  {
   "name": "Minisforum",
-  "slug": "minisforum"
+  "slug": "minisforum",
+  "country": "Гонконг и Шэньчжэнь, Китай",
+  "countryEn": "Hong Kong and Shenzhen, China",
+  "site": "https://www.minisforum.com/pages/about-minisforum",
+  "descRu": "Minisforum выпускает мини-ПК, компактные рабочие станции, игровые компьютеры AtomMan и сетевые хранилища. Семейство NAS N5 сочетает процессоры AMD Ryzen с отсеками SATA и разъёмами NVMe.",
+  "descEn": "Minisforum makes mini PCs, compact workstations, AtomMan gaming systems and network storage. Its N5 NAS family combines AMD Ryzen processors with SATA bays and NVMe connectors."
  },
  {
   "name": "Ninkear",
-  "slug": "ninkear"
+  "slug": "ninkear",
+  "country": "Шэньчжэнь, Китай",
+  "countryEn": "Shenzhen, China",
+  "site": "https://ninkear.com/pages/about-ninkear-2026",
+  "descRu": "Ninkear выпускает ноутбуки и мини-ПК на платформах Intel и AMD. Среди настольных моделей есть компактный L20 на Intel Core Ultra и модульные MBOX со съёмным блоком расширения.",
+  "descEn": "Ninkear makes laptops and mini PCs based on Intel and AMD platforms. Its desktop range includes the Intel Core Ultra L20 and modular MBOX systems with a detachable expansion unit."
  },
  {
   "name": "TerraMaster",
-  "slug": "terramaster"
+  "slug": "terramaster",
+  "country": "Шэньчжэнь, Китай",
+  "countryEn": "Shenzhen, China",
+  "site": "https://www.terra-master.com/pages/about",
+  "descRu": "TerraMaster специализируется на хранении данных. Компания выпускает NAS с собственной операционной системой TOS и внешние корпуса DAS, которые подключаются непосредственно к компьютеру.",
+  "descEn": "TerraMaster specializes in data storage. It makes NAS devices running its TOS operating system and direct-attached storage enclosures that connect to a computer."
  },
  {
   "name": "UGREEN",
-  "slug": "ugreen"
+  "slug": "ugreen",
+  "country": "Шэньчжэнь, Китай",
+  "countryEn": "Shenzhen, China",
+  "site": "https://www.ugreen.com/pages/about-ugreen",
+  "descRu": "UGREEN выпускает электронику и аксессуары, в том числе док-станции и зарядные устройства. Под названием NASync компания развивает линейку сетевых хранилищ, включая серии DH и DXP.",
+  "descEn": "UGREEN makes electronics and accessories, including docks and chargers. Its NASync network storage range includes the DH and DXP series."
  },
  {
   "name": "Ubiquiti",
-  "slug": "ubiquiti"
+  "slug": "ubiquiti",
+  "country": "Нью-Йорк, США",
+  "countryEn": "New York, USA",
+  "site": "https://ui.com/",
+  "descRu": "Ubiquiti разрабатывает сетевое оборудование и программное обеспечение экосистемы UniFi. Сетевые хранилища UNAS входят в эту же систему и работают с приложением UniFi Drive.",
+  "descEn": "Ubiquiti develops networking equipment and software for its UniFi ecosystem. UNAS network storage appliances are part of that ecosystem and run the UniFi Drive application."
  }
 ]
