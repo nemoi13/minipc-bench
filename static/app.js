@@ -8,7 +8,8 @@
   };
   var J = function (id) { var e = document.getElementById(id); try { return e ? JSON.parse(e.textContent) : null; } catch (x) { return null; } };
   var DEV = J('dev-data') || [], T = J('i18n') || {};
-  var bySlug = {}; DEV.forEach(function (d) { bySlug[d.slug] = d; });
+  const escapeHtml=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+  var bySlug = Object.create(null); DEV.forEach(function (d) { bySlug[d.slug] = d; });
   var isN = function (v) { return typeof v === 'number' && isFinite(v); };
 
   // язык
@@ -47,11 +48,11 @@
     var list = cmp.map(function (s) { return bySlug[s]; }).filter(Boolean);
     if (list.length < 2) { box.innerHTML = '<div class="empty">' + (list.length ? T.cmpOne : T.cmpEmpty) + '</div>'; return; }
     var rows = [['CPU', 'cpu', 0], ['RAM, GB', 'ram', 1], ['PassMark', 'pm_total', 1], ['PassMark CPU', 'pm_cpu', 1], ['Cinebench R23', 'cb23', 1], ['Steel Nomad Light', 'sn_light', 1], ['SSD read MB/s', 'cdm_r', 1], ['LLM tok/s', 'llm', 1], ['TDP, W', 'tdp', -1], ['CPU °C', 'temp', -1], ['$', 'price', -1], ['score', 's', 1]];
-    var h = '<table><thead><tr><th></th>' + list.map(function (d) { return '<th><a href="' + d.url + '">' + d.name + '</a></th>'; }).join('') + '</tr></thead><tbody>';
+    var h = '<table><thead><tr><th></th>' + list.map(function (d) { return '<th><a href="' + escapeHtml(d.url) + '">' + escapeHtml(d.name) + '</a></th>'; }).join('') + '</tr></thead><tbody>';
     rows.forEach(function (r) {
       var vals = list.map(function (d) { return r[1] === 's' ? d.s.overall : d[r[1]]; });
       var nums = vals.filter(isN), best = nums.length && r[2] ? (r[2] > 0 ? Math.max.apply(0, nums) : Math.min.apply(0, nums)) : null;
-      h += '<tr><td>' + r[0] + '</td>' + vals.map(function (v) { return '<td class="' + (best !== null && v === best && nums.length > 1 ? 'best' : '') + '">' + (v == null || v === '' ? '—' : v) + '</td>'; }).join('') + '</tr>';
+      h += '<tr><td>' + r[0] + '</td>' + vals.map(function (v) { return '<td class="' + (best !== null && v === best && nums.length > 1 ? 'best' : '') + '">' + (v == null || v === '' ? '—' : escapeHtml(v)) + '</td>'; }).join('') + '</tr>';
     });
     box.innerHTML = h + '</tbody></table>';
   }
@@ -123,7 +124,7 @@
         catKeys.forEach(function (k) {
           var a = list.filter(function (d) { return d.s[k] != null; }).sort(function (x, y) { return y.s[k] - x.s[k]; }); if (!a.length) return;
           var run = a.slice(1, 3).map(function (d, i) { return (i + 2) + '. ' + d.name; }).join(' · ');
-          h += '<a class="rk" href="' + a[0].url + '"><span class="h">' + (T.icons[k] || '') + T.cats[k] + '</span><span class="n">' + a[0].name + '</span><span class="v">' + infoOf(k, a[0]) + '</span>' + (run ? '<span class="ru">' + run + '</span>' : '') + '</a>';
+          h += '<a class="rk" href="' + escapeHtml(a[0].url) + '"><span class="h">' + (T.icons[k] || '') + T.cats[k] + '</span><span class="n">' + escapeHtml(a[0].name) + '</span><span class="v">' + infoOf(k, a[0]) + '</span>' + (run ? '<span class="ru">' + escapeHtml(run) + '</span>' : '') + '</a>';
         });
         winnersBox.innerHTML = h ? '<div class="ranks">' + h + '</div>' : '';
       }

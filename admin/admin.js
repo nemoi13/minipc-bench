@@ -3,16 +3,13 @@
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
-  var lsGet = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
-  var lsSet = function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} };
   var slugify = function (s) { return String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''); };
   var cfg = { owner: 'nemoi13', repo: 'minipc-bench', branch: 'main', token: '' };
-  try { Object.assign(cfg, JSON.parse(lsGet('mpb-gh') || '{}')); } catch (e) {}
-  try {
-    cfg.token = sessionStorage.getItem('mpb-editor-token') || cfg.token || '';
-    lsSet('mpb-gh', JSON.stringify({...cfg, token:''}));
-    sessionStorage.setItem('mpb-editor-token',cfg.token);
-  } catch {}
+  if (location.protocol !== 'file:') {
+    $('#view').textContent='Откройте файл admin/index.html на своём компьютере.';
+    return;
+  }
+  let authenticated=false;
   var S = { crit: null, dev: [], brands: [], sha: {}, imgs: {}, dirty: false, cur: null, curIdx: -1, curBrand: -1, src: 'файл сайта' };
 
   function status(msg, kind) { var e = $('#status'); e.hidden = !msg; e.textContent = msg || ''; e.className = 'banner ' + (kind || ''); }
@@ -20,25 +17,17 @@
   function b64dec(b) { return decodeURIComponent(escape(atob(b.replace(/\s/g, '')))); }
   function api(path, method, body) {
     var url = 'https://api.github.com/repos/' + cfg.owner + '/' + cfg.repo + '/contents/' + path + (method === 'PUT' ? '' : '?ref=' + encodeURIComponent(cfg.branch));
-    return fetch(url, { method: method || 'GET', headers: { Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + cfg.token, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined }).then(function (r) {
+    return fetch(url, { method: method || 'GET', redirect:'error', cache:'no-store', credentials:'omit', headers: { Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + cfg.token, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined }).then(function (r) {
       return r.json().then(function (j) { if (!r.ok) { var e = new Error(j.message || r.status); e.status = r.status; throw e; } return j; });
     });
   }
-  var hasCfg = function () { return cfg.owner && cfg.repo && cfg.token; };
-
-  /* ---------- загрузка ---------- */
-  var LOCAL = window.MPB || { crit: { uses: [], metrics: [] }, dev: [], brands: [] };
-  function loadFile(p) { return Promise.resolve(p === 'devices.json' ? LOCAL.dev : LOCAL.brands); }
   function load() {
-    var crit = hasCfg() ? api('data/criteria.json', 'GET').then(function (x) { return JSON.parse(b64dec(x.content)); }) : Promise.resolve(LOCAL.crit);
-    var pull = function (name) {
-      if (!hasCfg()) return loadFile(name).then(function (v) { return { v: v, sha: null }; });
-      return api('data/' + name, 'GET').then(function (j) { return { v: JSON.parse(b64dec(j.content)), sha: j.sha }; });
-    };
+    const crit=api('data/criteria.json','GET').then(x=>JSON.parse(b64dec(x.content)));
+    const pull=name=>api('data/'+name,'GET').then(x=>({v:JSON.parse(b64dec(x.content)),sha:x.sha}));
     return Promise.all([crit, pull('devices.json'), pull('brands.json')]).then(function (a) {
       S.crit = a[0]; S.dev = a[1].v; S.brands = a[2].v; S.sha = { 'devices.json': a[1].sha, 'brands.json': a[2].sha };
       S.initial = { 'devices.json':JSON.stringify(S.dev), 'brands.json':JSON.stringify(S.brands) };
-      S.src = hasCfg() ? 'GitHub (актуальная версия)' : 'файл сайта (может отставать)';
+      S.src = 'GitHub';
     });
   }
 
@@ -49,17 +38,9 @@
     });
   }
   async function publish() {
+    if (!authenticated) return;
     if (S.cur || S.curBrand!==-1) { status('Сначала нажмите «Сохранить в список».', 'err'); return; }
     if (!S.dirty) { status('Список уже сохранён. Добавьте или отредактируйте модель.'); return; }
-    if (!hasCfg()) {
-      const names=[];
-      for(const [name, data] of [['brands.json',S.brands],['devices.json',S.dev]]){
-        if(JSON.stringify(data)===S.initial[name])continue;
-        download(name, JSON.stringify(data,null,1)); names.push(name);
-      }
-      status('Файлы для каталога data/ на GitHub: '+names.join(', '), 'ok');
-      return;
-    }
     const button = $('#publish');
     button.disabled = true;
     document.querySelector('main').inert = true;
@@ -103,6 +84,9 @@
 
   /* ---------- виды ---------- */
   function view() {
+    $('#tabs').hidden=!authenticated;
+    $('#publish').hidden=!authenticated;
+    if(!authenticated)return viewConnect($('#view'));
     var t = (location.hash || '#devices').slice(1); if (['devices', 'brands', 'connect'].indexOf(t) < 0) t = 'devices';
     $$('#tabs a').forEach(function (a) { a.setAttribute('aria-current', a.getAttribute('data-t') === t ? 'page' : 'false'); if (a.getAttribute('data-t') !== t) a.removeAttribute('aria-current'); });
     var v = $('#view');
@@ -113,9 +97,27 @@
     viewList(v);
   }
   function viewConnect(v) {
-    v.innerHTML = '<h2>Подключение к GitHub</h2><div class="panel"><p>Админка сама записывает изменения в ваш репозиторий. Данные хранятся только в этом браузере.</p><ol class="list"><li>GitHub → Settings → Developer settings → Personal access tokens → <b>Fine-grained tokens</b> → Generate.</li><li>Repository access: Only select repositories → ваш репозиторий. Permissions → <b>Contents: Read and write</b>.</li><li>Вставьте токен в поле ниже. Подключитесь до начала редактирования.</li></ol><div class="grid"><div class="fld"><label>Ник на GitHub</label><input id="g-owner" value="' + esc(cfg.owner) + '"></div><div class="fld"><label>Репозиторий</label><input id="g-repo" value="' + esc(cfg.repo) + '"></div><div class="fld"><label>Ветка</label><input id="g-branch" value="' + esc(cfg.branch) + '"></div><div class="fld"><label>Токен</label><input id="g-token" type="password" value="' + esc(cfg.token) + '"></div></div><div class="row"><button class="btn pri" id="g-save" type="button">Сохранить и загрузить данные</button><button class="btn" id="g-clear" type="button">Забыть токен</button></div></div>';
-    $('#g-save').onclick = function () { if (S.dirty && !confirm('Загрузка заменит несохранённый список данными репозитория. Продолжить?')) return; cfg = { owner: $('#g-owner').value.trim(), repo: $('#g-repo').value.trim(), branch: $('#g-branch').value.trim() || 'main', token: $('#g-token').value.trim() }; lsSet('mpb-gh', JSON.stringify({...cfg, token:''})); try { sessionStorage.setItem('mpb-editor-token',cfg.token); } catch {} status('Загружаю…'); load().then(function () { S.dirty = false; status('Подключено. Источник данных: ' + S.src, 'ok'); location.hash = '#devices'; view(); }).catch(function (e) { status('Ошибка: ' + e.message, 'err'); }); };
-    $('#g-clear').onclick = function () { cfg.token = ''; lsSet('mpb-gh', JSON.stringify({...cfg, token:''})); try { sessionStorage.setItem('mpb-editor-token',cfg.token); } catch {} $('#g-token').value = ''; status('Токен удалён из браузера.', 'ok'); };
+    if(authenticated){
+      v.innerHTML='<h2>Подключение</h2><p>Вы вошли как nemoi13. Репозиторий nemoi13/minipc-bench.</p><button class="btn" id="logout">Выйти</button>';
+      $('#logout').onclick=()=>{if(!S.dirty || confirm('Выйти и сбросить неопубликованные изменения?')){S.dirty=false;location.reload();}};
+      return;
+    }
+    v.innerHTML='<h2>Вход в редактор MiniPC Bench</h2><p>Используйте токен аккаунта nemoi13 с доступом к репозиторию minipc-bench и разрешением Contents: Read and write.</p><form id="login"><label class="fld">Токен GitHub<input type="password" id="token" autocomplete="off" required></label><button class="btn pri">Войти</button></form>';
+    $('#login').onsubmit=async event=>{
+      event.preventDefault();
+      const form=event.currentTarget;
+      if(form.inert || cfg.token)return;
+      cfg.token=$('#token').value.trim();
+      $('#token').value='';
+      form.inert=true;
+      try {
+        const response=await fetch('https://api.github.com/user',{headers:{Authorization:'Bearer '+cfg.token},redirect:'error',credentials:'omit',cache:'no-store'});
+        if(!response.ok || (await response.json()).login.toLowerCase()!==cfg.owner)throw Error('Нужен действующий токен владельца nemoi13.');
+        await load();
+        authenticated=true;location.hash='#devices';view();status('База загружена из GitHub.','ok');
+      } catch(error){cfg.token='';status('Вход не выполнен. '+error.message,'err');}
+      finally {form.inert=false;}
+    };
   }
   function viewList(v) {
     v.innerHTML = '<div class="row"><h2 style="flex:1">Устройства (' + S.dev.length + ')</h2><button class="btn pri" id="add" type="button">Добавить устройство</button></div><p class="miss">Источник данных: ' + esc(S.src) + '</p><div class="tw"><table><thead><tr><th>Название</th><th>Производитель</th><th>Заполнено</th><th>Не хватает</th><th></th></tr></thead><tbody>' + S.dev.map(function (d, i) {
@@ -246,5 +248,4 @@
     S.nextDeviceBrand=null;view(); });
   window.addEventListener('beforeunload', function (e) { if (S.dirty) { e.preventDefault(); e.returnValue = ''; } });
   view();
-  load().then(function () { status(hasCfg() ? '' : 'Токен не подключён: можно править и скачать файлы. Чтобы сайт обновлялся сам, откройте вкладку «Подключение».', hasCfg() ? '' : 'err'); view(); }).catch(function (e) { status('Не удалось загрузить данные: ' + e.message, 'err'); });
 })();

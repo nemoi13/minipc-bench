@@ -285,7 +285,7 @@ function layout(c, o) {
 <nav class="nav" aria-label="${tx('Разделы', 'Sections')}">${nav.map(([k, t]) => `<a href="${c.href(k)}"${o.key === k || (k === 'catalog' && o.key === 'device') ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav>
 <div class="seg" role="group" aria-label="Language"><a href="${lang === 'ru' ? '#' : altHref}" data-setlang="ru"${lang === 'ru' ? ' aria-current="true"' : ''} hreflang="ru">RU</a><a href="${lang === 'en' ? '#' : altHref}" data-setlang="en"${lang === 'en' ? ' aria-current="true"' : ''} hreflang="en">EN</a></div></div></header>
 <main>${o.body}</main>
-<footer class="foot"><div class="wrap footin"><div><b>${esc(NAME)}</b><p>${tx('Характеристики производителей, результаты обзоров и собственных тестов мини-ПК и NAS.', 'Manufacturer specifications, review benchmarks and original measurements for mini PCs and NAS.')}</p></div><div class="fl"><a href="${relDir(c.dir,'editor')}">${tx('Редактор моделей','Model editor')}</a><a href="${c.href('about')}">${tx('О проекте','About')}</a><a href="${c.href('catalog')}">${tx('Каталог', 'Catalog')}</a><a href="${c.href('method')}">${tx('Методика', 'Method')}</a><a href="${c.href('contact')}">${tx('Связаться', 'Contact')}</a></div><p class="fine">${tx('Ссылки «Купить» могут быть партнёрскими: цена для вас не меняется, на баллы это не влияет.', 'Buy links may be affiliate links: the price is the same for you and scores are not affected.')}</p></div></footer>
+<footer class="foot"><div class="wrap footin"><div><b>${esc(NAME)}</b><p>${tx('Характеристики производителей, результаты обзоров и собственных тестов мини-ПК и NAS.', 'Manufacturer specifications, review benchmarks and original measurements for mini PCs and NAS.')}</p></div><div class="fl"><a href="${c.href('about')}">${tx('О проекте','About')}</a><a href="${c.href('catalog')}">${tx('Каталог', 'Catalog')}</a><a href="${c.href('method')}">${tx('Методика', 'Method')}</a><a href="${c.href('contact')}">${tx('Связаться', 'Contact')}</a></div><p class="fine">${tx('Ссылки «Купить» могут быть партнёрскими: цена для вас не меняется, на баллы это не влияет.', 'Buy links may be affiliate links: the price is the same for you and scores are not affected.')}</p></div></footer>
 ${o.data || ''}<script src="${c.asset('app.js')}" defer></script></body></html>`;
 }
 
@@ -511,14 +511,8 @@ for (const lang of LANGS) {
 write('index.html', `<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(NAME)}</title><meta http-equiv="refresh" content="2;url=ru/"><link rel="stylesheet" href="assets/style.css"></head><body class="root"><main class="rootbox"><h1>${esc(NAME)}</h1><p><a class="btn buy lg" href="ru/">Русский</a> <a class="btn lg" href="en/">English</a></p></main><script>try{var l=localStorage.getItem('mpb-lang')||((navigator.language||'').slice(0,2)==='ru'?'ru':'en');location.replace(l+'/')}catch(e){}</script></body></html>`);
 write('404.html', `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>404 | ${esc(NAME)}</title><link rel="stylesheet" href="/assets/style.css"></head><body class="root"><main class="rootbox"><h1>404</h1><p><a class="btn" href="./">${esc(NAME)}</a></p></main></body></html>`);
 fs.mkdirSync(path.join(OUT, 'assets'), { recursive: true });
-for (const f of fs.readdirSync(path.join(ROOT, 'static'))) if (fs.statSync(path.join(ROOT, 'static', f)).isFile()) fs.copyFileSync(path.join(ROOT, 'static', f), path.join(OUT, 'assets', f));
-if (has('images')) { fs.mkdirSync(path.join(OUT, 'images'), { recursive: true }); for (const f of imgFiles) fs.copyFileSync(path.join(ROOT, 'images', f), path.join(OUT, 'images', f)); }
-// The hosted editor loads repository data after the owner connects GitHub.
-write('editor/index.html', rd('admin/index.html').replace('../static/style.css','../assets/style.css'));
-write('editor/admin.css', rd('admin/admin.css'));
-write('editor/admin.js', rd('admin/admin.js'));
-write('editor/data.js', 'window.MPB=' + JSON.stringify({crit,dev:readJson('data/devices.json', []).filter(d=>d.status!=='draft'),brands:BRANDS}) + ';');
-if (has('admin')) fs.writeFileSync(path.join(ROOT, 'admin/data.js'), 'window.MPB=' + JSON.stringify({ crit, dev: readJson('data/devices.json', []), brands: BRANDS }) + ';');
+for (const f of ['style.css', 'app.js', 'directory.js']) fs.copyFileSync(path.join(ROOT, 'static', f), path.join(OUT, 'assets', f));
+if (has('images')) { fs.mkdirSync(path.join(OUT, 'images'), { recursive: true }); for (const f of imgFiles.filter(name => /\.(?:jpe?g|png|webp|avif)$/i.test(name))) fs.copyFileSync(path.join(ROOT, 'images', f), path.join(OUT, 'images', f)); }
 if (has('data/CNAME')) fs.copyFileSync(path.join(ROOT, 'data/CNAME'), path.join(OUT, 'CNAME'));
 fs.writeFileSync(path.join(OUT, '.nojekyll'), '');
 if (SITE_URL) {

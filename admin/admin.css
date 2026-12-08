@@ -10,3 +10,5 @@
 .bench-origin{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}.bench-origin label{color:var(--mut);font-size:14px}.bench-origin input{width:100%;display:block}.adm .bm{padding:9px;border-bottom:1px solid var(--line)}@media(max-width:700px){.bench-origin,.adm .bm{grid-template-columns:1fr}}
 
 .adm details{border-bottom:1px solid var(--line);margin:8px 0}.adm summary{padding:12px;cursor:pointer;font-weight:600}
+
+[hidden] { display: none !important; }
