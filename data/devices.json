@@ -1373,5 +1373,57 @@
   "lanG": 2.5,
   "specUrl": "https://aoostar.com/products/aoostar-wtr-pro-4-bay-90t-storage-amd-ryzen-7-5825u-nas-mini-pc-support-2-5-3-5-hdd-%E5%A4%8D%E5%88%B6",
   "brandId": "aoostar"
+ },
+ {
+  "slug": "icebook-mx10",
+  "name": "iceBook MX10",
+  "brand": "iceBook",
+  "brandId": "icebook",
+  "ff": "mini",
+  "status": "published",
+  "demo": false,
+  "cpu": "AMD Ryzen AI Max+ 395",
+  "gpu": "AMD Radeon 8060S",
+  "ram": 128,
+  "ramType": "LPDDR5X",
+  "ramSoldered": true,
+  "vendor": "AMD",
+  "sumRu": "Мини-ПК на тестировании в MiniPC Bench. Результаты замеров пока не опубликованы.",
+  "sumEn": "This mini PC is being tested by MiniPC Bench. Benchmark results are pending.",
+  "specUrl": "https://dtf.ru/hard/5427945-mini-pk-dlya-lokalnogo-ii",
+  "reviews": [
+   {
+    "title": "DTF · S3DN13 · iceBook MX10",
+    "url": "https://dtf.ru/hard/5427945-mini-pk-dlya-lokalnogo-ii",
+    "lang": "ru"
+   }
+  ],
+  "bench": {}
+ },
+ {
+  "slug": "firebat-m1",
+  "name": "Firebat M1",
+  "brand": "Firebat",
+  "brandId": "firebat",
+  "ff": "mini",
+  "status": "published",
+  "demo": false,
+  "cpu": "AMD Ryzen AI 9 365",
+  "gpu": "AMD Radeon 880M",
+  "ram": 32,
+  "ramType": "LPDDR5",
+  "ramSoldered": true,
+  "vendor": "AMD",
+  "sumRu": "Мини-ПК на тестировании в MiniPC Bench. Результаты замеров пока не опубликованы.",
+  "sumEn": "This mini PC is being tested by MiniPC Bench. Benchmark results are pending.",
+  "specUrl": "https://dtf.ru/hard/5427945-mini-pk-dlya-lokalnogo-ii",
+  "reviews": [
+   {
+    "title": "DTF · S3DN13 · Firebat M1",
+    "url": "https://dtf.ru/hard/5427945-mini-pk-dlya-lokalnogo-ii",
+    "lang": "ru"
+   }
+  ],
+  "bench": {}
  }
 ]
