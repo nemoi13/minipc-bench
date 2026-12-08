@@ -71,7 +71,8 @@
     target.append(table);return;
   }
   const nas=mode==='nas';
-  if(nas){$('form-factor').value='nas';$('form-factor').disabled=true;}
+  const das=mode==='das';
+  if(['mini','nas','das'].includes(mode)){$('form-factor').value=mode;$('form-factor').disabled=true;}
   if(params.has('cmp'))remember();
   const compareBase=$('open-compare').getAttribute('href');
   function controls(){
@@ -91,7 +92,7 @@
       [d.name,d.brand,d.cpu,d.gpu].join(' ').toLowerCase().includes(term));
     devices.sort((a,b)=>(b.bench[key]??-1)-(a.bench[key]??-1)||a.name.localeCompare(b.name));
     const hdr=node('tr');
-    [t('Выбор','Select'),t('Модель','Model'),'CPU',nas?t('Накопители','Drives'):'GPU',nas?t('Сеть','Network'):'RAM',m?m.name+' · '+m.unit:nas?'RAM':t('Сеть','Network')].forEach(s=>hdr.append(node('th',s)));
+    [t('Выбор','Select'),t('Модель','Model'),...(das?[t('Накопители','Drives'),'M.2',t('Отсеки SATA','SATA bays'),t('Подключение','Connection')]:['CPU',nas?t('Накопители','Drives'):'GPU',nas?t('Сеть','Network'):'RAM',m?m.name+' · '+m.unit:nas?'RAM':t('Сеть','Network')])].forEach(s=>hdr.append(node('th',s)));
     $('model-head').replaceChildren(hdr);
     const rows=devices.map(d=>{
       const row=node('tr'),cell=node('td'),box=node('input');
@@ -100,6 +101,7 @@
       cell.append(box);row.append(cell);
       const model=node('td');model.append(link(d.name,d.url),node('small',d.demo?'DEMO':d.type==='mini'?t('Мини-ПК','Mini PC'):d.type.toUpperCase()));
       const ramLabel=d.ram==null?fmt(d.ramType):fmt(d.ram)+' GB';
+      if(das){row.append(model,...[d.storage,d.ssd,d.bays,d.ports].map(v=>node('td',fmt(v))));return row;}
       row.append(model,node('td',fmt(d.cpu)),node('td',fmt(nas?d.storage:d.gpu)),
         node('td',nas?fmt(d.lan||d.lanG):ramLabel),m?measurement(d,key):node('td',nas?ramLabel:fmt(d.lan)));
       return row;

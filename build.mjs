@@ -242,7 +242,7 @@ const emptyBox = (m) => `<div class="empty">${m}</div>`;
 const jsonData = (id, obj) => `<script type="application/json" id="${id}">${JSON.stringify(obj).replace(/</g, '\\u003c')}</script>`;
 
 /* ---------- адреса ---------- */
-const PAGES = ['home', 'catalog', 'ai', 'nas', 'brands', 'method', 'about', 'contact', 'compare', 'advanced'];
+const PAGES = ['home', 'catalog', 'ai', 'mini', 'nas', 'das', 'brands', 'method', 'about', 'contact', 'compare', 'advanced'];
 const dirOf = (lang, key, slug) => (key === 'home' ? lang : key === 'device' ? `${lang}/devices/${slug}` : key === 'brandCatalog' ? `${lang}/brands/${slug}/catalog` : key === 'brand' ? `${lang}/brands/${slug}` : key === 'use' ? `${lang}/for/${slug}` : `${lang}/${key}`);
 const relDir = (from, to) => { const r = path.posix.relative(from || '.', to || '.') || '.'; return (r.endsWith('/') ? r : r + '/'); };
 function ctxFor(lang, dir) {
@@ -267,7 +267,7 @@ function i18n(c) {
 /* ---------- каркас страницы ---------- */
 function layout(c, o) {
   const { lang, dir, tx } = c, L = lang === 'ru' ? 0 : 1;
-  const nav = [['home', tx('Каталог','Catalog')], ['compare', tx('Сравнение','Compare')], ['ai',tx('Локальный ИИ','Local AI')], ['nas','NAS'], ['brands',tx('Производители','Brands')], ['method',tx('Методика','Method')]];
+  const nav = [['mini', tx('Мини-ПК','Mini PCs')], ['compare', tx('Сравнение','Compare')], ['ai',tx('Локальный ИИ','Local AI')], ['nas','NAS'], ['brands',tx('Производители','Brands')], ['method',tx('Методика','Method')]];
   const alt = lang === 'ru' ? 'en' : 'ru', altHref = c.hrefLang(alt, o.key, o.slug);
   const canon = SITE_URL ? `<link rel="canonical" href="${c.abs(o.key, o.slug)}"><link rel="alternate" hreflang="ru" href="${c.abs(o.key, o.slug, 'ru')}"><link rel="alternate" hreflang="en" href="${c.abs(o.key, o.slug, 'en')}"><link rel="alternate" hreflang="x-default" href="${c.abs(o.key, o.slug, 'en')}"><meta property="og:url" content="${c.abs(o.key, o.slug)}">` : '';
   const ogImg = o.image && SITE_URL ? `<meta property="og:image" content="${SITE_URL}/images/${o.image}">` : '';
@@ -480,7 +480,7 @@ function write(rel, content) { const f = path.join(OUT, rel); fs.mkdirSync(path.
 fs.rmSync(OUT, { recursive: true, force: true });
 const urls = [];
 const index = mode => c => directory(c, DEV, METRICS, mode);
-const builders = { home: index('home'), catalog: index('catalog'), compare: index('compare'), advanced: pageCatalog, ai: pageAi, nas: index('nas'), brands: pageBrands, method: pageMethod, about: pageAbout, contact: pageContact };
+const builders = { home: index('home'), catalog: index('catalog'), compare: index('compare'), advanced: pageCatalog, ai: pageAi, mini: index('mini'), nas: index('nas'), das: index('das'), brands: pageBrands, method: pageMethod, about: pageAbout, contact: pageContact };
 for (const lang of LANGS) {
   for (const key of PAGES) {
     const dir = dirOf(lang, key), c = ctxFor(lang, dir), o = builders[key](c);

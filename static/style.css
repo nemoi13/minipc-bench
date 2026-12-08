@@ -222,3 +222,11 @@ body{background:var(--paper)}
 .btn.pri{background:var(--violet);color:var(--surf);border-color:transparent}
 .foot{background:var(--panel)}
 @media(max-width:740px){.bench-cover{grid-template-columns:1fr}.bench-feature ol{margin:14px 0}.index-tools{padding:12px}.topin .nav{flex-wrap:nowrap;overflow-x:auto;min-width:0}.nav a{white-space:nowrap}}
+.category-links{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px}
+.category-link{padding:24px;border-top:4px solid var(--violet)}
+.category-link:nth-child(2){border-top-color:#378b83}
+.category-link:nth-child(3){border-top-color:#bb775c}
+.category-link b{font-size:21px}
+.category-link strong{margin-top:auto;padding-top:16px;color:var(--violet);font-size:14px}
+.storage-tools{grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+.storage-tools label:has(#min-ram),.storage-tools label:has(#metric){display:none}
